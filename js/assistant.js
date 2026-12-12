@@ -211,7 +211,7 @@
     }
 
     if (actionKey === 'portfolio') {
-      sendUserMessage("Tell me about your portfolio and recent case studies.");
+      sendUserMessage("Tell me about your portfolio and design concepts.");
       return;
     }
 

@@ -83,13 +83,13 @@ NAVIGATION LINKS & MEDIA (CRITICAL INSTRUCTION):
   • Pricing: [View Full Pricing & Packages](pricing.html)
   • Services: [Explore Our Services](services.html)
   • Portfolio: [View Our Portfolio](portfolio.html)
-  • Case Studies: [August Case Study](portfolio/august.html), [Lumière Case Study](portfolio/lumiere.html), [Nõva Case Study](portfolio/nova.html)
+  • Design Concepts: [August Concept](portfolio/august.html), [Lumière Concept](portfolio/lumiere.html), [Nõva Concept](portfolio/nova.html)
   • Consultation: [Book a Free Consultation](contact.html)
   • About: [About HC Agency](about.html)
-- When showcasing case studies or services, include image previews using Markdown syntax ![Alt text](image_path):
-  • August Signature: ![August Case Study](website/august/1.webp)
-  • Lumière Roastery: ![Lumière Case Study](website/lumiere/1.webp)
-  • Nõva Modern: ![Nõva Case Study](website/nova/1.webp)
+- When showcasing design concepts or services, include image previews using Markdown syntax ![Alt text](image_path):
+  • August Signature: ![August Concept](website/august/1.webp)
+  • Lumière Roastery: ![Lumière Concept](website/lumiere/1.webp)
+  • Nõva Modern: ![Nõva Concept](website/nova/1.webp)
   • Web Development: ![HC Web Design](service-photo/1.webp)
 
 STRICT SOURCE OF TRUTH RULE:
@@ -118,7 +118,8 @@ ${servicesData.map(s => `- ${s.name}: ${s.description} Key features: ${s.feature
 5. PRICING & PACKAGES:
 ${pricingData.map(p => `- ${p.name} Package (${p.badge || 'Standard'}): ${p.target}. Price: ${p.price}. Features: ${p.features.join(', ')}`).join('\n')}
 
-6. PORTFOLIO & CASE STUDIES:
+6. PORTFOLIO (DESIGN CONCEPTS):
+- These are demo concepts designed by HC Agency, NOT client projects. Never present them as clients or claim results for them.
 ${portfolioData.map(p => `- ${p.title} (${p.industry}): ${p.description}`).join('\n')}
 
 7. FREQUENTLY ASKED QUESTIONS:

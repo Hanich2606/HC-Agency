@@ -18,8 +18,8 @@ const SITE_CONFIG = {
   // Contact Coordinates (Edit here to update everywhere on all pages!)
   contact: {
     email: "contact@hcagency.tn",
-    phone: "+216 50 375 506",
-    phoneRaw: "+21650375506",
+    phone: "+216 50 375 715",
+    phoneRaw: "+21650375715",
     whatsapp: "+216 50 375 715",
     whatsappUrl: "https://wa.me/21650375715",
     location: "Tunis, Tunisia",
