@@ -110,7 +110,7 @@ footer p{max-width:56ch;font-size:.9375rem}
 </style>
 </head>
 <body>
-<p class="demo" data-t="demo"></p>
+<p class="demo" lang="en" dir="ltr">Demo by HC Agency. Not the official website.</p>
 
 <header class="hero" id="haut">
   <div class="top"><a class="brand" href="#haut" data-t="brand"></a>
@@ -149,7 +149,7 @@ footer p{max-width:56ch;font-size:.9375rem}
   </form></div></section>
 </main>
 
-<footer><p data-t="foot"></p></footer>
+<footer><p lang="en" dir="ltr">HC Agency demo, prepared for El Cojina. The dishes, drawings and opening hours are examples. The site saves nothing. hcagency.tn, 50 375 715.</p></footer>
 <nav class="bar" aria-label="Actions"><a href="#reserver" data-t="barBook"></a><a href="tel:+21622892746" data-t="barCall"></a><a href="https://www.google.com/maps/search/?api=1&query=V8MJ%2BQ85+La+Marsa+Tunisie" target="_blank" rel="noopener" data-t="barRoute"></a></nav>
 <p class="toast" id="toast" role="status" hidden></p>
 
@@ -167,26 +167,23 @@ const DISH = {
 const WA = "21650375715"; // demo: HC Agency. Real site: the restaurant's WhatsApp number
 const WEEK = ["poisson","ojja","mloukhia","rouz","spaghetti","agneau","brik"]; // Sunday first
 const T = {
- ar:{mapT:"خريطة المطعم",brand:"الكوجينا",demo:"ديمو من HC Agency. موش السيت الرسمي.",menuT:"المينو",menuN:"هاذم أمثلة. إنتوما تختارو الماكلة والتصاور والأسوام.",price:"السوم يتزاد بعد",
+ ar:{mapT:"خريطة المطعم",brand:"الكوجينا",menuT:"قائمة الأطباق",menuN:"هاذم أمثلة. إنتوما تختارو الماكلة والتصاور والأسوام.",price:"السوم يتزاد بعد",
   bookT:"احجز طاولة",bookN:"الحريف يعمّر المعلومات، ومبعد يبعثلكم الطلب على واتساب.",fName:"الاسم",fDay:"النهار",fTime:"الوقت",fPeople:"قدّاش من شخص",bookGo:"احجز",needName:"اكتب اسم للحجز.",needDay:"اختار اليوم ولّا نهار من بعد.",
   waT:"هذا الميساج اللي باش يوصلكم",waGo:"ابعث على واتساب",waN:"في الديمو هذي، الميساج يمشي لـ HC Agency، موش للمطعم.",people:n=>n===1?"شخص واحد":n===2?"زوز أشخاص":n+" أشخاص",msg:(n,p,d,h)=>`طلب حجز\nالاسم: ${n}\n${p}\n${d} مع ${h}`,
-  comeT:"إيجاو زورونا",adr:"العنوان",street:"نهج صلامبو، المرسى",route:"حلّ الخريطة",hours:"أوقات الخدمة",hoursV:"كل يوم من 12:00. وقت التسكير نثبتوه معاكم.",phone:"التليفون",
+  comeT:"إيجاو بحذانا",adr:"العنوان",street:"نهج صلامبو، المرسى",route:"حلّ الخريطة",hours:"أوقات الخدمة",hoursV:"كل يوم من 12:00. وقت التسكير نثبتوه معاكم.",phone:"التليفون",
   ownT:"بدّل دبارة اليوم",ownN:"الجزء هذا ليكم إنتوما، موش للحرفاء. اكتبو الماكلة، انشروها، وشوفو الصفحة من الفوق.",oName:"دبارة اليوم",oDesc:"تفاصيل (كان تحبّو)",oPic:"التصويرة",ownGo:"انشر",needDish:"اكتب اسم الماكلة.",done:"دبارة اليوم تنشرت",
-  foot:"ديمو من HC Agency لمطعم الكوجينا. الماكلة والتصاور والأوقات كلها أمثلة. السيت ما يسجّل حتى معلومة. hcagency.tn",
   barBook:"احجز",barCall:"كلّمنا",barRoute:"الثنية",today:"اليوم",days:["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],short:["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"],pick:"اختار نهار",plate:"تصويرة الماكلة: "},
- fr:{mapT:"Carte du restaurant",brand:"El Cojina",street:"Rue Salambo, La Marsa",waGo:"Envoyer sur WhatsApp",waN:"Dans cette démo, le message part vers HC Agency, pas vers le restaurant.",demo:"Démo de HC Agency. Ce n’est pas le site officiel.",menuT:"La carte",menuN:"Quelques exemples. Vous choisissez les plats, les photos et les prix.",price:"Prix à ajouter",
+ fr:{mapT:"Carte du restaurant",brand:"El Cojina",street:"Rue Salambo, La Marsa",waGo:"Envoyer sur WhatsApp",waN:"Dans cette démo, le message part vers HC Agency, pas vers le restaurant.",menuT:"La carte",menuN:"Quelques exemples. Vous choisissez les plats, les photos et les prix.",price:"Prix à ajouter",
   bookT:"Réserver une table",bookN:"Le client remplit ce formulaire, puis vous envoie sa demande par WhatsApp.",fName:"Nom",fDay:"Jour",fTime:"Heure",fPeople:"Nombre de personnes",bookGo:"Réserver",needName:"Écrivez un nom pour la réservation.",needDay:"Choisissez un jour à partir d’aujourd’hui.",
   waT:"Voici le message que vous recevrez",people:n=>n+(n>1?" personnes":" personne"),msg:(n,p,d,h)=>`Demande de réservation\nNom : ${n}\n${p}\n${d} à ${h}`,
   comeT:"Venir nous voir",adr:"Adresse",route:"Ouvrir l’itinéraire",hours:"Horaires",hoursV:"Tous les jours à partir de 12h. L’heure de fermeture est à confirmer avec vous.",phone:"Téléphone",
   ownT:"Changez le plat du jour",ownN:"Cette partie est pour vous, pas pour vos clients. Écrivez un plat, publiez-le et regardez le haut de la page.",oName:"Plat du jour",oDesc:"Description (facultative)",oPic:"Image",ownGo:"Publier",needDish:"Écrivez le nom du plat.",done:"Plat du jour publié",
-  foot:"Démo de HC Agency, préparée pour El Cojina. Les plats, les dessins et les horaires sont des exemples. Le site n’enregistre rien. hcagency.tn, 50 375 715.",
   barBook:"Réserver",barCall:"Appeler",barRoute:"Y aller",today:"Aujourd’hui",days:["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],short:["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"],pick:"Choisir un jour",plate:"Dessin du plat : "},
- en:{mapT:"Map of the restaurant",brand:"El Cojina",street:"Rue Salambo, La Marsa",waGo:"Send on WhatsApp",waN:"In this demo, the message goes to HC Agency, not to the restaurant.",demo:"Demo by HC Agency. Not the official website.",menuT:"Menu",menuN:"A few examples. You choose the dishes, photos and prices.",price:"Price to add",
+ en:{mapT:"Map of the restaurant",brand:"El Cojina",street:"Rue Salambo, La Marsa",waGo:"Send on WhatsApp",waN:"In this demo, the message goes to HC Agency, not to the restaurant.",menuT:"Menu",menuN:"A few examples. You choose the dishes, photos and prices.",price:"Price to add",
   bookT:"Book a table",bookN:"The guest fills in this form, then sends you the request on WhatsApp.",fName:"Name",fDay:"Day",fTime:"Time",fPeople:"Number of people",bookGo:"Book",needName:"Enter a name for the booking.",needDay:"Choose today or a later day.",
   waT:"This is the message you will receive",people:n=>n+(n>1?" people":" person"),msg:(n,p,d,h)=>`Booking request\nName: ${n}\n${p}\n${d} at ${h}`,
   comeT:"Visit us",adr:"Address",route:"Open directions",hours:"Opening hours",hoursV:"Every day from 12:00. Closing time to be confirmed with you.",phone:"Phone",
   ownT:"Change the dish of the day",ownN:"This part is for you, not your guests. Type a dish, publish it and look at the top of the page.",oName:"Dish of the day",oDesc:"Description (optional)",oPic:"Picture",ownGo:"Publish",needDish:"Enter the name of the dish.",done:"Dish of the day published",
-  foot:"HC Agency demo, prepared for El Cojina. The dishes, drawings and opening hours are examples. The site saves nothing. hcagency.tn, 50 375 715.",
   barBook:"Book",barCall:"Call",barRoute:"Directions",today:"Today",days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],short:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],pick:"Choose a day",plate:"Drawing of the dish: "}
 };
 
