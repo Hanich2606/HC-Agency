@@ -156,24 +156,24 @@ footer p{max-width:56ch;font-size:.9375rem}
 <script>
 /* ---------- content: example dishes, to be replaced by the restaurant ---------- */
 const DISH = {
-  ojja:{fr:["Ojja merguez","Œufs, merguez, tomate et poivrons."],en:["Ojja merguez","Eggs, merguez sausage, tomato and peppers."],ar:["عجة مرقاز","بيض ومرقاز وطماطم وفلفل."]},
-  mloukhia:{fr:["Mloukhia","Viande de bœuf et feuilles de corète, longuement mijotées."],en:["Mloukhia","Beef and jute leaves, slowly simmered."],ar:["ملوخية","لحم بقري وملوخية مطبوخة على نار هادئة."]},
-  rouz:{fr:["Rouz jerbi","Riz aux herbes cuit à la vapeur, avec viande et légumes."],en:["Rouz jerbi","Steamed herb rice with meat and vegetables."],ar:["روز جربي","أرز بالأعشاب مطهو على البخار، مع اللحم والخضر."]},
-  spaghetti:{fr:["Spaghetti aux fruits de mer","Moules, crevettes et sauce tomate relevée."],en:["Seafood spaghetti","Mussels, prawns and a spicy tomato sauce."],ar:["مقرونة بغلال البحر","بلح البحر وجمبري وصلصة طماطم حارة."]},
-  agneau:{fr:["Couscous à l’agneau","Semoule, agneau, pois chiches et légumes."],en:["Lamb couscous","Semolina, lamb, chickpeas and vegetables."],ar:["كسكسي بالعلوش","كسكسي ولحم علوش وحمص وخضر."]},
-  brik:{fr:["Brik à l’œuf","Feuille croustillante, œuf et persil, avec du citron."],en:["Egg brik","Crispy pastry, egg and parsley, with lemon."],ar:["بريك بالعظم","ورقة مقرمشة وبيض ومعدنوس، مع الليمون."]},
+  ojja:{fr:["Ojja merguez","Œufs, merguez, tomate et poivrons."],en:["Ojja merguez","Eggs, merguez sausage, tomato and peppers."],ar:["عجة مرقاز","عظم ومرقاز وطماطم وفلفل."]},
+  mloukhia:{fr:["Mloukhia","Viande de bœuf et feuilles de corète, longuement mijotées."],en:["Mloukhia","Beef and jute leaves, slowly simmered."],ar:["ملوخية","لحم بقري وملوخية، طايبة على نار هادية."]},
+  rouz:{fr:["Rouz jerbi","Riz aux herbes cuit à la vapeur, avec viande et légumes."],en:["Rouz jerbi","Steamed herb rice with meat and vegetables."],ar:["روز جربي","روز مفوّر بالحشايش واللحم والخضرة."]},
+  spaghetti:{fr:["Spaghetti aux fruits de mer","Moules, crevettes et sauce tomate relevée."],en:["Seafood spaghetti","Mussels, prawns and a spicy tomato sauce."],ar:["مقرونة بغلال البحر","مول وقمبري وصالصة طماطم حارّة."]},
+  agneau:{fr:["Couscous à l’agneau","Semoule, agneau, pois chiches et légumes."],en:["Lamb couscous","Semolina, lamb, chickpeas and vegetables."],ar:["كسكسي بالعلوش","كسكسي ولحم علوش وحمص وخضرة."]},
+  brik:{fr:["Brik à l’œuf","Feuille croustillante, œuf et persil, avec du citron."],en:["Egg brik","Crispy pastry, egg and parsley, with lemon."],ar:["بريك بالعظم","ملسوقة وعظم ومعدنوس، مع القارص."]},
   poisson:{fr:["Couscous au poisson","Semoule, poisson et poivrons."],en:["Fish couscous","Semolina, fish and peppers."],ar:["كسكسي بالحوت","كسكسي وحوت وفلفل."]}
 };
 const WA = "21650375715"; // demo: HC Agency. Real site: the restaurant's WhatsApp number
 const WEEK = ["poisson","ojja","mloukhia","rouz","spaghetti","agneau","brik"]; // Sunday first
 const T = {
- ar:{mapT:"خريطة المطعم",brand:"الكوجينا",demo:"عرض تجريبي من HC Agency. ليس الموقع الرسمي.",menuT:"قائمة الأطباق",menuN:"بعض الأمثلة. أنتم تختارون الأطباق والصور والأسعار.",price:"السعر يُضاف لاحقا",
-  bookT:"احجز طاولة",bookN:"يملأ الحريف هذه الاستمارة، ثم يرسل إليكم طلبه عبر واتساب.",fName:"الاسم",fDay:"اليوم",fTime:"الساعة",fPeople:"عدد الأشخاص",bookGo:"احجز",needName:"اكتب اسما للحجز.",needDay:"اختر اليوم أو يوما لاحقا.",
-  waT:"هذه هي الرسالة التي ستصلكم",waGo:"أرسل عبر واتساب",waN:"في هذا العرض التجريبي، تُرسل الرسالة إلى HC Agency وليس إلى المطعم.",people:n=>n===1?"شخص واحد":n===2?"شخصان":n+" أشخاص",msg:(n,p,d,h)=>`طلب حجز\nالاسم: ${n}\n${p}\n${d} على الساعة ${h}`,
-  comeT:"زورونا",adr:"العنوان",street:"نهج صلامبو، المرسى",route:"افتح الخريطة",hours:"أوقات العمل",hoursV:"كل يوم ابتداء من 12:00. ساعة الإغلاق نؤكدها معكم.",phone:"الهاتف",
-  ownT:"غيّر طبق اليوم",ownN:"هذا الجزء لكم وليس للحرفاء. اكتبوا اسم الطبق وانشروه، ثم انظروا إلى أعلى الصفحة.",oName:"طبق اليوم",oDesc:"الوصف (اختياري)",oPic:"الصورة",ownGo:"انشر",needDish:"اكتب اسم الطبق.",done:"تم نشر طبق اليوم",
-  foot:"عرض تجريبي من HC Agency لمطعم الكوجينا. الأطباق والرسوم والأوقات مجرد أمثلة. لا يحفظ الموقع أي معلومة. hcagency.tn",
-  barBook:"احجز",barCall:"اتصل",barRoute:"الطريق",today:"اليوم",days:["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],short:["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"],pick:"اختر يوما",plate:"رسم الطبق: "},
+ ar:{mapT:"خريطة المطعم",brand:"الكوجينا",demo:"ديمو من HC Agency. موش السيت الرسمي.",menuT:"المينو",menuN:"هاذم أمثلة. إنتوما تختارو الماكلة والتصاور والأسوام.",price:"السوم يتزاد بعد",
+  bookT:"احجز طاولة",bookN:"الحريف يعمّر المعلومات، ومبعد يبعثلكم الطلب على واتساب.",fName:"الاسم",fDay:"النهار",fTime:"الوقت",fPeople:"قدّاش من شخص",bookGo:"احجز",needName:"اكتب اسم للحجز.",needDay:"اختار اليوم ولّا نهار من بعد.",
+  waT:"هذا الميساج اللي باش يوصلكم",waGo:"ابعث على واتساب",waN:"في الديمو هذي، الميساج يمشي لـ HC Agency، موش للمطعم.",people:n=>n===1?"شخص واحد":n===2?"زوز أشخاص":n+" أشخاص",msg:(n,p,d,h)=>`طلب حجز\nالاسم: ${n}\n${p}\n${d} مع ${h}`,
+  comeT:"إيجاو زورونا",adr:"العنوان",street:"نهج صلامبو، المرسى",route:"حلّ الخريطة",hours:"أوقات الخدمة",hoursV:"كل يوم من 12:00. وقت التسكير نثبتوه معاكم.",phone:"التليفون",
+  ownT:"بدّل دبارة اليوم",ownN:"الجزء هذا ليكم إنتوما، موش للحرفاء. اكتبو الماكلة، انشروها، وشوفو الصفحة من الفوق.",oName:"دبارة اليوم",oDesc:"تفاصيل (كان تحبّو)",oPic:"التصويرة",ownGo:"انشر",needDish:"اكتب اسم الماكلة.",done:"دبارة اليوم تنشرت",
+  foot:"ديمو من HC Agency لمطعم الكوجينا. الماكلة والتصاور والأوقات كلها أمثلة. السيت ما يسجّل حتى معلومة. hcagency.tn",
+  barBook:"احجز",barCall:"كلّمنا",barRoute:"الثنية",today:"اليوم",days:["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],short:["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"],pick:"اختار نهار",plate:"تصويرة الماكلة: "},
  fr:{mapT:"Carte du restaurant",brand:"El Cojina",street:"Rue Salambo, La Marsa",waGo:"Envoyer sur WhatsApp",waN:"Dans cette démo, le message part vers HC Agency, pas vers le restaurant.",demo:"Démo de HC Agency. Ce n’est pas le site officiel.",menuT:"La carte",menuN:"Quelques exemples. Vous choisissez les plats, les photos et les prix.",price:"Prix à ajouter",
   bookT:"Réserver une table",bookN:"Le client remplit ce formulaire, puis vous envoie sa demande par WhatsApp.",fName:"Nom",fDay:"Jour",fTime:"Heure",fPeople:"Nombre de personnes",bookGo:"Réserver",needName:"Écrivez un nom pour la réservation.",needDay:"Choisissez un jour à partir d’aujourd’hui.",
   waT:"Voici le message que vous recevrez",people:n=>n+(n>1?" personnes":" personne"),msg:(n,p,d,h)=>`Demande de réservation\nNom : ${n}\n${p}\n${d} à ${h}`,
