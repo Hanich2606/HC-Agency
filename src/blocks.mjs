@@ -125,7 +125,7 @@ export const places = (l, amounts = false) => {
   return `<section class="sec places" aria-labelledby="places-h">
   <div class="wrap">
     <div class="places-t lit"><h2 id="places-h">${fr ? 'Cinq places au prix de lancement.' : 'Five places at the launch price.'}</h2>
-    <p>${fr ? `HC Agency démarre et cherche ses cinq premiers clients. Vous payez environ un tiers de moins${amounts ? ` : le site ${pro.fr.name} passe de ${money(pro.then, l)} à ${money(pro.launch, l)}` : ''}. En échange, vous laissez un avis honnête et vous nous autorisez à montrer le travail.` : `HC Agency is new and looking for its first five clients. You pay about a third less${amounts ? `: the ${pro.en.name} site goes from ${money(pro.then, l)} to ${money(pro.launch, l)}` : ''}. In return, you leave an honest review and let us show the work.`}</p></div>
+    <p>${fr ? `HC Agency démarre et cherche ses cinq premiers clients. Vous payez environ un tiers de moins${amounts ? ` : le site ${pro.fr.name} passe de ${money(pro.then, l)} à ${money(pro.launch, l)}` : ''}. En échange, vous nous autorisez à montrer le travail dans nos réalisations.` : `HC Agency is new and looking for its first five clients. You pay about a third less${amounts ? `: the ${pro.en.name} site goes from ${money(pro.then, l)} to ${money(pro.launch, l)}` : ''}. In return, you let us show the work in our portfolio.`}</p></div>
     <div class="drops"><ul class="seats">${Array.from({ length: n }, (_, i) => seat(i)).join('')}</ul></div>
     ${waButton(fr ? 'Prendre une place' : 'Take a place', fr ? 'Bonjour HC Agency, je voudrais une place au prix de lancement. Mon commerce : ' : 'Hello HC Agency, I’d like a launch place. My business is: ')}
   </div>
