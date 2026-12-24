@@ -522,12 +522,15 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--blue); outl
 }
 @media (max-aspect-ratio: 21/20) {
   .hero, .step, .page-top[data-form], .end { align-items: end; }
-  .metal, .metal.low { --w: min(100vw, 69.8lvh); background-size: calc(var(--w) * 1.5556) auto; background-position: 50% calc(29.5lvh - var(--w) * .6667); }
+  .metal, .metal.low { --w: min(100vw, 60.5lvh); --at: 29.5lvh; background-size: calc(var(--w) * 1.5556) auto; background-position: 50% calc(var(--at) - var(--w) * .6667); }
   html:not(.js) .metal, .seen .metal, .metal.still { background-image: var(--tall); }
   .hero { padding-block: 46vh 34px; padding-block: 46svh 34px; }
   .step { padding-block: 47vh 46px; padding-block: 47svh 46px; min-height: 118vh; min-height: 118svh; }
   .page-top[data-form] { padding-block: 47vh 34px; padding-block: 47svh 34px; min-height: 100vh; min-height: 100svh; }
   .end { padding-block: 47vh 56px; padding-block: 47svh 56px; }
+}
+@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 21/20) {
+  .metal, .metal.low { --at: 33.5lvh; }
 }
 @media (max-width: 760px) {
   .hero h1 { font-size: clamp(2.6rem, 12.7vw, 5rem); }

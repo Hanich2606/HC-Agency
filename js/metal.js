@@ -176,7 +176,7 @@ void main(){
     const a = vw / vh, k = Math.min(1, h / vh);
     return a > 1.05
       ? { x: Math.min(.32, a * .5 - .30), y: (1 - k) * .5, s: .78 * (.35 + .65 * k) }
-      : { x: 0, y: .205, s: Math.min(.60, a * .86) };
+      : { x: 0, y: a > .55 ? .165 : .205, s: Math.min(.52, a * .86) };   // tablets, then phones
   };
   const measure = () => {
     vw = root.clientWidth; vh = box.clientHeight || innerHeight;
