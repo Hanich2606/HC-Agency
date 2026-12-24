@@ -1,0 +1,677 @@
+{
+  "updated": "2026-12-24",
+  "currency": "DT",
+  "launchPlaces": 5,
+  "launchTaken": 0,
+  "brand": [
+    {
+      "id": "logo",
+      "launch": 300,
+      "then": 450,
+      "days": 7,
+      "fr": {
+        "name": "Logo",
+        "short": "Deux propositions, deux séries de retouches, tous les fichiers.",
+        "items": [
+          "Deux propositions, montrées sur une enseigne, un imprimé et un profil Instagram",
+          "Deux séries de retouches sur celle que vous choisissez",
+          "Versions couleur, noir et blanc",
+          "Fichiers pour l’imprimeur (PDF, SVG) et pour le téléphone (PNG)"
+        ]
+      },
+      "en": {
+        "name": "Logo",
+        "short": "Two proposals, two rounds of changes, every file.",
+        "items": [
+          "Two proposals, shown on a sign, a printed piece and an Instagram profile",
+          "Two rounds of changes on the one you pick",
+          "Colour, black and white versions",
+          "Files for the printer (PDF, SVG) and for your phone (PNG)"
+        ]
+      }
+    },
+    {
+      "id": "identite",
+      "launch": 600,
+      "then": 900,
+      "days": 14,
+      "fr": {
+        "name": "Identité complète",
+        "short": "Logo, couleurs, écritures, carte de visite, modèles de posts et mini guide.",
+        "items": [
+          "Le logo, avec ses deux propositions",
+          "Vos couleurs et vos deux écritures",
+          "Une carte de visite ou une carte de fidélité",
+          "6 modèles de posts et de stories",
+          "Un mini guide de marque de 8 pages, à donner à votre imprimeur"
+        ]
+      },
+      "en": {
+        "name": "Full identity",
+        "short": "Logo, colours, typefaces, business card, post templates and a mini guide.",
+        "items": [
+          "The logo, with its two proposals",
+          "Your colours and your two typefaces",
+          "A business card or loyalty card",
+          "6 post and story templates",
+          "An 8-page mini brand guide to hand to your printer"
+        ]
+      }
+    },
+    {
+      "id": "menu",
+      "launch": 150,
+      "then": 220,
+      "days": 5,
+      "fr": {
+        "name": "Menu, liste de prix ou brochure",
+        "short": "Jusqu’à 4 pages, pour l’impression et pour le téléphone, avec QR code.",
+        "items": [
+          "Jusqu’à 4 pages A4 ou A5",
+          "Un fichier prêt pour l’imprimeur",
+          "Une version à lire sur le téléphone, avec son QR code",
+          "2 séries de modifications"
+        ]
+      },
+      "en": {
+        "name": "Menu, price list or brochure",
+        "short": "Up to 4 pages, for print and for phones, with a QR code.",
+        "items": [
+          "Up to 4 pages, A4 or A5",
+          "A file ready for the printer",
+          "A version to read on a phone, with its QR code",
+          "2 rounds of changes"
+        ]
+      }
+    },
+    {
+      "id": "emballage",
+      "launch": 100,
+      "then": 150,
+      "days": 5,
+      "fr": {
+        "name": "Étiquette ou emballage",
+        "short": "Étiquette, boîte ou sac, avec le fichier prêt à imprimer.",
+        "items": [
+          "Le design à la forme exacte de votre produit",
+          "Un aperçu réaliste avant d’imprimer",
+          "Le fichier prêt pour l’imprimeur"
+        ]
+      },
+      "en": {
+        "name": "Label or packaging",
+        "short": "A label, box or bag, with the file ready to print.",
+        "items": [
+          "A design cut to the exact shape of your product",
+          "A realistic preview before you print",
+          "A file ready for the printer"
+        ]
+      }
+    },
+    {
+      "id": "imprime",
+      "launch": 80,
+      "then": 120,
+      "days": 3,
+      "fr": {
+        "name": "Carte de visite, affiche ou flyer",
+        "short": "Un imprimé, recto ou recto verso.",
+        "items": [
+          "Un design recto ou recto verso",
+          "Le fichier prêt pour l’imprimeur"
+        ]
+      },
+      "en": {
+        "name": "Business card, poster or flyer",
+        "short": "One printed piece, one or two sides.",
+        "items": [
+          "One design, one or two sides",
+          "A file ready for the printer"
+        ]
+      }
+    }
+  ],
+  "sites": [
+    {
+      "id": "essentiel",
+      "launch": 400,
+      "then": 600,
+      "days": 7,
+      "fr": {
+        "name": "Essentiel",
+        "short": "Une page : vos services ou votre menu, photos, horaires, adresse et WhatsApp.",
+        "items": [
+          "Une page, pensée pour le téléphone",
+          "Votre menu, vos services ou vos produits, avec les prix",
+          "Horaires, adresse et itinéraire Google Maps",
+          "Boutons WhatsApp et appel",
+          "Titres et textes lisibles par Google",
+          "1 série de modifications"
+        ],
+        "for": "Pour un commerce qui veut une adresse propre à montrer."
+      },
+      "en": {
+        "name": "Essential",
+        "short": "One page: your services or menu, photos, hours, address and WhatsApp.",
+        "items": [
+          "One page, designed for phones first",
+          "Your menu, services or products, with prices",
+          "Hours, address and Google Maps directions",
+          "WhatsApp and call buttons",
+          "Titles and text Google can read",
+          "1 round of changes"
+        ],
+        "for": "For a business that wants a clean address to share."
+      }
+    },
+    {
+      "id": "professionnel",
+      "launch": 700,
+      "then": 1100,
+      "days": 14,
+      "advised": true,
+      "fr": {
+        "name": "Professionnel",
+        "short": "Jusqu’à 5 pages, réservation, fiche Google et statistiques.",
+        "items": [
+          "Tout l’Essentiel",
+          "Jusqu’à 5 pages",
+          "Demandes de réservation, de rendez-vous ou de devis reçues sur WhatsApp ou par email",
+          "Galerie photo et avis de vos clients",
+          "Fiche Google remplie et reliée au site",
+          "Référencement local : quartier, métier, horaires",
+          "Statistiques de visite",
+          "2 séries de modifications",
+          "3 mois d’Entretien offerts"
+        ],
+        "for": "Pour recevoir des demandes chaque semaine et sortir sur Google dans votre quartier."
+      },
+      "en": {
+        "name": "Professional",
+        "short": "Up to 5 pages, bookings, Google profile and statistics.",
+        "items": [
+          "Everything in Essential",
+          "Up to 5 pages",
+          "Booking, appointment or quote requests sent to WhatsApp or email",
+          "Photo gallery and customer reviews",
+          "Google profile filled in and linked to the site",
+          "Local search: area, trade, hours",
+          "Visit statistics",
+          "2 rounds of changes",
+          "3 months of Care included"
+        ],
+        "for": "To receive requests every week and show up on Google in your area."
+      }
+    },
+    {
+      "id": "premium",
+      "launch": 1200,
+      "then": 1900,
+      "days": 21,
+      "fr": {
+        "name": "Premium",
+        "short": "Deux langues, avis Google et pages sur mesure.",
+        "items": [
+          "Tout le Professionnel",
+          "Site en deux langues",
+          "Avis Google affichés sur le site",
+          "Pages sur mesure : événements, équipe, chambres, collections",
+          "3 séries de modifications",
+          "3 mois d’Entretien + contenu offerts"
+        ],
+        "for": "Pour une clientèle étrangère, des événements ou une marque qui grandit."
+      },
+      "en": {
+        "name": "Premium",
+        "short": "Two languages, Google reviews and custom pages.",
+        "items": [
+          "Everything in Professional",
+          "Site in two languages",
+          "Google reviews shown on the site",
+          "Custom pages: events, team, rooms, collections",
+          "3 rounds of changes",
+          "3 months of Care + content included"
+        ],
+        "for": "For foreign customers, events, or a brand that is growing."
+      }
+    }
+  ],
+  "care": [
+    {
+      "id": "entretien",
+      "launch": 50,
+      "year": 500,
+      "monthly": true,
+      "fr": {
+        "name": "Entretien",
+        "short": "Hébergement, nom de domaine, sauvegardes et réparations.",
+        "items": [
+          "Hébergement et nom de domaine compris",
+          "Sauvegardes et mises à jour",
+          "Réparations si quelque chose casse",
+          "Sans engagement"
+        ]
+      },
+      "en": {
+        "name": "Care",
+        "short": "Hosting, domain name, backups and repairs.",
+        "items": [
+          "Hosting and domain name included",
+          "Backups and updates",
+          "Repairs when something breaks",
+          "Cancel any time"
+        ]
+      }
+    },
+    {
+      "id": "entretien-contenu",
+      "launch": 100,
+      "year": 1000,
+      "monthly": true,
+      "fr": {
+        "name": "Entretien + contenu",
+        "short": "L’Entretien, plus vos changements de prix, d’horaires et de photos.",
+        "items": [
+          "Tout l’Entretien",
+          "Vos changements de prix, d’horaires, de textes et de photos",
+          "Un bilan chaque mois : visites, clics, appels",
+          "Sans engagement"
+        ]
+      },
+      "en": {
+        "name": "Care + content",
+        "short": "Care, plus your price, hours and photo changes.",
+        "items": [
+          "Everything in Care",
+          "Your price, hours, text and photo changes",
+          "A monthly summary: visits, clicks, calls",
+          "Cancel any time"
+        ]
+      }
+    }
+  ],
+  "marketing": [
+    {
+      "id": "kit",
+      "launch": 250,
+      "then": 350,
+      "days": 7,
+      "fr": {
+        "name": "Kit Instagram",
+        "short": "Profil refait, 9 premiers posts et 6 modèles à réutiliser.",
+        "items": [
+          "Photo de profil, bio et couvertures des stories à la une",
+          "Les 9 premiers posts, qui forment une page cohérente",
+          "6 modèles à modifier vous-même sur Canva"
+        ]
+      },
+      "en": {
+        "name": "Instagram kit",
+        "short": "Profile redone, first 9 posts and 6 templates to reuse.",
+        "items": [
+          "Profile photo, bio and highlight covers",
+          "The first 9 posts, designed as one page",
+          "6 templates you can edit yourself in Canva"
+        ]
+      }
+    },
+    {
+      "id": "posts8",
+      "launch": 250,
+      "then": 350,
+      "monthly": true,
+      "fr": {
+        "name": "8 posts par mois",
+        "short": "Deux par semaine : visuel, texte et programmation.",
+        "items": [
+          "8 visuels par mois, à partir de vos photos",
+          "Les textes et les hashtags",
+          "Le calendrier du mois, validé par vous avant publication",
+          "La programmation sur Instagram et Facebook"
+        ]
+      },
+      "en": {
+        "name": "8 posts a month",
+        "short": "Two a week: design, caption and scheduling.",
+        "items": [
+          "8 designs a month, made from your photos",
+          "Captions and hashtags",
+          "The month’s calendar, approved by you before anything goes out",
+          "Scheduling on Instagram and Facebook"
+        ]
+      }
+    },
+    {
+      "id": "posts12",
+      "launch": 350,
+      "then": 500,
+      "monthly": true,
+      "fr": {
+        "name": "12 posts par mois",
+        "short": "Trois par semaine, dont une série de stories.",
+        "items": [
+          "12 visuels par mois, à partir de vos photos",
+          "4 stories assorties",
+          "Les textes, le calendrier et la programmation"
+        ]
+      },
+      "en": {
+        "name": "12 posts a month",
+        "short": "Three a week, plus a set of stories.",
+        "items": [
+          "12 designs a month, made from your photos",
+          "4 matching stories",
+          "Captions, calendar and scheduling"
+        ]
+      }
+    },
+    {
+      "id": "campagne",
+      "launch": 150,
+      "then": 220,
+      "days": 5,
+      "fr": {
+        "name": "Campagne de publicité",
+        "short": "Instagram et Facebook : deux visuels, le ciblage, le suivi et un bilan.",
+        "items": [
+          "Un seul objectif : messages, visites ou réservations",
+          "Deux visuels et deux textes à comparer",
+          "Le ciblage autour de chez vous",
+          "Le suivi pendant 14 jours, puis un bilan d’une page",
+          "Budget payé directement à Meta, par vous : 150 DT conseillés pour commencer"
+        ]
+      },
+      "en": {
+        "name": "Ad campaign",
+        "short": "Instagram and Facebook: two visuals, targeting, follow-up and a summary.",
+        "items": [
+          "One goal: messages, visits or bookings",
+          "Two visuals and two texts to compare",
+          "Targeting around your business",
+          "Follow-up for 14 days, then a one-page summary",
+          "Budget paid straight to Meta, by you: 150 DT is a good start"
+        ]
+      }
+    },
+    {
+      "id": "google",
+      "launch": 150,
+      "then": 220,
+      "days": 5,
+      "fr": {
+        "name": "Fiche Google",
+        "short": "Remplie, vérifiée et reliée à votre site.",
+        "items": [
+          "Catégories, services, horaires et photos",
+          "Un lien et un QR code pour demander des avis",
+          "Vos réponses aux avis déjà reçus"
+        ]
+      },
+      "en": {
+        "name": "Google profile",
+        "short": "Filled in, verified and linked to your site.",
+        "items": [
+          "Categories, services, hours and photos",
+          "A link and a QR code to ask for reviews",
+          "Replies to the reviews you already have"
+        ]
+      }
+    },
+    {
+      "id": "suivi",
+      "launch": 100,
+      "then": 150,
+      "monthly": true,
+      "fr": {
+        "name": "Suivi Google",
+        "short": "4 publications par mois, réponses aux avis et bilan.",
+        "items": [
+          "4 publications par mois sur votre fiche",
+          "Réponses aux nouveaux avis",
+          "Un bilan chaque mois : appels, itinéraires, visites"
+        ]
+      },
+      "en": {
+        "name": "Google follow-up",
+        "short": "4 updates a month, replies to reviews and a summary.",
+        "items": [
+          "4 updates a month on your profile",
+          "Replies to new reviews",
+          "A monthly summary: calls, directions, visits"
+        ]
+      }
+    }
+  ],
+  "packs": [
+    {
+      "id": "ouverture",
+      "launch": 1200,
+      "then": 1800,
+      "separate": 1400,
+      "days": 30,
+      "fr": {
+        "name": "Pack Ouverture",
+        "short": "Identité complète, menu ou liste de prix, site Essentiel et kit Instagram.",
+        "items": [
+          "L’identité complète",
+          "Le menu, la liste de prix ou la brochure",
+          "Le site Essentiel",
+          "Le kit Instagram"
+        ],
+        "for": "Vous ouvrez, ou vous refaites tout."
+      },
+      "en": {
+        "name": "Opening pack",
+        "short": "Full identity, menu or price list, Essential site and Instagram kit.",
+        "items": [
+          "The full identity",
+          "The menu, price list or brochure",
+          "The Essential site",
+          "The Instagram kit"
+        ],
+        "for": "You’re opening, or starting over."
+      }
+    },
+    {
+      "id": "marketing",
+      "launch": 450,
+      "then": 650,
+      "separate": 500,
+      "monthly": true,
+      "fr": {
+        "name": "Pack Marketing",
+        "short": "8 posts, une campagne de publicité et le suivi Google, chaque mois.",
+        "items": [
+          "8 posts par mois",
+          "Une campagne de publicité par mois",
+          "Le suivi Google",
+          "Un seul bilan, à la fin du mois"
+        ],
+        "for": "Vous voulez être visible sans vous en occuper."
+      },
+      "en": {
+        "name": "Marketing pack",
+        "short": "8 posts, one ad campaign and Google follow-up, every month.",
+        "items": [
+          "8 posts a month",
+          "One ad campaign a month",
+          "Google follow-up",
+          "One summary at the end of the month"
+        ],
+        "for": "You want to be seen without running it yourself."
+      }
+    },
+    {
+      "id": "ramadan",
+      "launch": 300,
+      "then": null,
+      "separate": null,
+      "days": 7,
+      "orderBy": "2027-01-24",
+      "until": "2027-03-10",
+      "fr": {
+        "name": "Pack Ramadan",
+        "short": "Menu iftar imprimable, page en ligne avec QR code et 8 posts.",
+        "items": [
+          "Le menu iftar, prêt à imprimer",
+          "Une page en ligne avec QR code et bouton de réservation WhatsApp",
+          "8 posts : annonce, menu, horaires, soirées, Aïd"
+        ],
+        "for": "Restaurants et cafés, du 8 février au 10 mars 2027, dates à confirmer."
+      },
+      "en": {
+        "name": "Ramadan pack",
+        "short": "Printable iftar menu, online page with QR code and 8 posts.",
+        "items": [
+          "The iftar menu, ready to print",
+          "An online page with a QR code and a WhatsApp booking button",
+          "8 posts: announcement, menu, hours, evenings, Eid"
+        ],
+        "for": "Restaurants and cafés, from 8 February to 10 March 2027, dates to be confirmed."
+      }
+    }
+  ],
+  "options": [
+    {
+      "id": "langue",
+      "price": 200,
+      "fr": {
+        "name": "Langue supplémentaire",
+        "note": "100 DT avec l’Essentiel"
+      },
+      "en": {
+        "name": "Extra language",
+        "note": "100 DT with Essential"
+      }
+    },
+    {
+      "id": "agenda",
+      "price": 150,
+      "fr": {
+        "name": "Agenda de rendez-vous en ligne",
+        "note": "vos clients choisissent un créneau libre"
+      },
+      "en": {
+        "name": "Online appointment calendar",
+        "note": "customers pick a free time"
+      }
+    },
+    {
+      "id": "commande",
+      "price": 300,
+      "fr": {
+        "name": "Commande en ligne, reçue sur WhatsApp"
+      },
+      "en": {
+        "name": "Online ordering, received on WhatsApp"
+      }
+    },
+    {
+      "id": "avis",
+      "price": 100,
+      "fr": {
+        "name": "Avis Google sur le site"
+      },
+      "en": {
+        "name": "Google reviews on the site"
+      }
+    },
+    {
+      "id": "mesure",
+      "price": 200,
+      "fr": {
+        "name": "Page sur mesure : événements, équipe, chambres"
+      },
+      "en": {
+        "name": "Custom page: events, team, rooms"
+      }
+    },
+    {
+      "id": "page",
+      "price": 100,
+      "fr": {
+        "name": "Page de site supplémentaire"
+      },
+      "en": {
+        "name": "Extra website page"
+      }
+    },
+    {
+      "id": "assistant",
+      "price": 350,
+      "monthly": 30,
+      "fr": {
+        "name": "Assistant qui répond aux questions des clients"
+      },
+      "en": {
+        "name": "Assistant that answers customers’ questions"
+      }
+    },
+    {
+      "id": "photos",
+      "price": 120,
+      "fr": {
+        "name": "Visite photo : une heure, 15 photos retouchées"
+      },
+      "en": {
+        "name": "Photo visit: one hour, 15 edited photos"
+      }
+    },
+    {
+      "id": "pagemenu",
+      "price": 30,
+      "fr": {
+        "name": "Page de menu ou de brochure supplémentaire"
+      },
+      "en": {
+        "name": "Extra menu or brochure page"
+      }
+    },
+    {
+      "id": "piste",
+      "price": 100,
+      "fr": {
+        "name": "Troisième proposition de logo"
+      },
+      "en": {
+        "name": "Third logo proposal"
+      }
+    },
+    {
+      "id": "paiement",
+      "price": null,
+      "fr": {
+        "name": "Boutique en ligne avec paiement"
+      },
+      "en": {
+        "name": "Online shop with payment"
+      }
+    },
+    {
+      "id": "redaction",
+      "price": null,
+      "fr": {
+        "name": "Écriture ou traduction de vos textes"
+      },
+      "en": {
+        "name": "Writing or translating your texts"
+      }
+    }
+  ],
+  "terms": {
+    "fr": [
+      "Prix fixes, en dinars, écrits dans le devis avant de commencer.",
+      "50 % à la commande, 50 % à la livraison. Virement ou espèces.",
+      "Les services mensuels se prennent pour 3 mois au départ, puis mois par mois. L’Entretien est sans engagement.",
+      "L’impression se paie directement à l’imprimeur, et le budget de publicité directement à Meta.",
+      "Le site, le logo et les fichiers sont à vous une fois le paiement complet."
+    ],
+    "en": [
+      "Fixed prices in Tunisian dinars, written in the quote before we start.",
+      "50% to start, 50% on delivery. Bank transfer or cash.",
+      "Monthly services start with 3 months, then run month to month. Care has no minimum.",
+      "You pay the printer directly, and the ad budget straight to Meta.",
+      "The site, the logo and the files are yours once fully paid."
+    ]
+  }
+}

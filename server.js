@@ -1,233 +1,41 @@
 /**
- * HC Agency — Local Development Web Server & API Gateway
- * 
- * Runs a local server on http://localhost:3000 that serves static website files
- * AND handles /api/chat endpoint calls using environment variables from .env.
+ * Preview the site on your computer: node server.js, then open http://localhost:3000
+ * It serves the pages and answers /api/chat with the keys written in .env.
+ * Vercel does not use this file.
  */
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-// Load environment variables from .env manually (no npm packages required)
-const envPath = path.join(__dirname, '.env');
-if (fs.existsSync(envPath)) {
-  const envContent = fs.readFileSync(envPath, 'utf8');
-  envContent.split('\n').forEach(line => {
-    const trimmed = line.trim();
-    if (trimmed && !trimmed.startsWith('#')) {
-      const parts = trimmed.split('=');
-      const key = parts[0].trim();
-      const value = parts.slice(1).join('=').trim();
-      if (key && value && !process.env[key]) {
-        process.env[key] = value;
-      }
-    }
-  });
+const env = path.join(__dirname, '.env');
+if (fs.existsSync(env)) for (const line of fs.readFileSync(env, 'utf8').split('\n')) {
+  const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+  if (m && m[2] && !process.env[m[1]]) process.env[m[1]] = m[2];
 }
 
-// Import serverless handlers from api/
-const chatHandler = require('./api/chat.js');
-const blogHandler = require('./api/blog.js');
-const generateBlogHandler = require('./api/generate-blog.js');
+const chat = require('./api/chat.js');
+const PORT = process.env.PORT || 3000;
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.glb': 'model/gltf-binary' };
+const PUBLIC = /^\/($|en\b|img\/|css\/|js\/|fonts\/|logo\/|demo\/|conseils\b|realisations\b|[\w-]+(\.(html|svg|png|txt|xml))?$)/;
+const isFile = f => fs.existsSync(f) && fs.statSync(f).isFile();
 
-const PORT = 3000;
+http.createServer((req, res) => {
+  const { pathname } = new URL(req.url, 'http://localhost');
+  res.status = code => { res.statusCode = code; return res; };
+  res.json = data => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(data)); };
 
-// Maximum request body size (1 MB) to prevent DoS via large payloads
-const MAX_BODY_SIZE = 1 * 1024 * 1024;
-
-const MIME_TYPES = {
-  '.html': 'text/html',
-  '.css': 'text/css',
-  '.js': 'text/javascript',
-  '.json': 'application/json',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
-  '.txt': 'text/plain',
-  '.avif': 'image/avif',
-  '.webp': 'image/webp'
-};
-
-// Blocked paths — prevent access to sensitive files via static file server
-const BLOCKED_PATHS = [
-  '/.env',
-  '/.env.example',
-  '/.env.local',
-  '/.gitignore',
-  '/.git',
-  '/package.json',
-  '/package-lock.json',
-  '/server.js',
-  '/node_modules',
-  '/scripts',
-  '/vercel.json'
-];
-
-function isBlockedPath(pathname) {
-  const lower = pathname.toLowerCase();
-  return BLOCKED_PATHS.some(blocked => lower === blocked || lower.startsWith(blocked + '/'));
-}
-
-// Security headers for local dev (mirrors Vercel config)
-function setSecurityHeaders(res) {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-}
-
-// Helper: read request body with size limit
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    let body = '';
-    let size = 0;
-    req.on('data', chunk => {
-      size += chunk.length;
-      if (size > MAX_BODY_SIZE) {
-        req.destroy();
-        reject(new Error('Request body too large'));
-        return;
-      }
-      body += chunk;
-    });
-    req.on('end', () => resolve(body));
-    req.on('error', reject);
-  });
-}
-
-const server = http.createServer(async (req, res) => {
-  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const pathname = parsedUrl.pathname;
-
-  // Apply security headers to all responses
-  setSecurityHeaders(res);
-
-  // Emulate Vercel/Express response helper methods
-  res.status = function (code) {
-    res.statusCode = code;
-    return res;
-  };
-  res.json = function (data) {
-    res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify(data));
-  };
-
-  // Handle /api/blog GET requests
-  if (pathname === '/api/blog') {
-    blogHandler(req, res);
-    return;
-  }
-
-  // Handle /api/chat POST requests
   if (pathname === '/api/chat') {
-    try {
-      const body = await readBody(req);
-      try {
-        req.body = body ? JSON.parse(body) : {};
-      } catch (e) {
-        req.body = {};
-      }
-      chatHandler(req, res);
-    } catch (err) {
-      res.statusCode = 413;
-      res.end('Request body too large');
-    }
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 1e6) req.destroy(); });
+    req.on('end', () => { try { req.body = JSON.parse(body || '{}'); } catch { req.body = {}; } chat(req, res); });
     return;
   }
 
-  // Handle /api/generate-blog POST/GET requests
-  if (pathname === '/api/generate-blog') {
-    try {
-      const body = await readBody(req);
-      try {
-        req.body = body ? JSON.parse(body) : {};
-      } catch (e) {
-        req.body = {};
-      }
-      generateBlogHandler(req, res);
-    } catch (err) {
-      res.statusCode = 413;
-      res.end('Request body too large');
-    }
-    return;
-  }
-
-  // Block access to sensitive files
-  if (isBlockedPath(pathname)) {
-    res.statusCode = 403;
-    res.end('Forbidden');
-    return;
-  }
-
-  // Serve static files
-  let filePath = path.join(__dirname, pathname === '/' ? 'index.html' : pathname);
-
-  // Security check: stay within workspace directory (prevent path traversal)
-  const resolvedPath = path.resolve(filePath);
-  if (!resolvedPath.startsWith(path.resolve(__dirname))) {
-    res.statusCode = 403;
-    res.end('Forbidden');
-    return;
-  }
-
-  fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      res.statusCode = 404;
-      res.setHeader('Content-Type', 'text/html');
-      res.end('<h1>404 Not Found</h1>');
-      return;
-    }
-
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-
-    res.statusCode = 200;
-    res.setHeader('Content-Type', contentType);
-    fs.createReadStream(filePath).pipe(res);
-  });
-});
-
-server.listen(PORT, () => {
-  console.log(`\n==================================================`);
-  console.log(`🚀 HC Agency Server with AI Assistant is running!`);
-  console.log(`👉 Open in your browser: http://localhost:${PORT}`);
-  console.log(`🤖 Automated Blog AI Scheduler active (generates new articles daily)`);
-  console.log(`==================================================\n`);
-
-  // Helper to trigger automated blog generation
-  function runAutoBlogGen() {
-    const reqMock = { method: 'POST', body: {}, headers: { authorization: `Bearer ${process.env.CRON_SECRET || ''}` } };
-    const resMock = {
-      setHeader: () => {},
-      status: () => ({ json: () => {}, end: () => {} })
-    };
-    generateBlogHandler(reqMock, resMock);
-  }
-
-  // Check if blog needs auto-generation on server startup (e.g. if last post is not today)
-  setTimeout(() => {
-    try {
-      const blogJsonPath = path.join(__dirname, 'data/blog.json');
-      const formattedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-      if (fs.existsSync(blogJsonPath)) {
-        const posts = JSON.parse(fs.readFileSync(blogJsonPath, 'utf8'));
-        if (!posts || posts.length === 0 || posts[0].date !== formattedDate) {
-          console.log('[HC AI Scheduler] Auto-generating daily blog post for', formattedDate);
-          runAutoBlogGen();
-        }
-      }
-    } catch (e) {
-      console.warn('[HC AI Scheduler] Startup check warning:', e.message);
-    }
-  }, 3000);
-
-  // Schedule auto-generation every 24 hours (86,400,000 ms)
-  setInterval(() => {
-    console.log('[HC AI Scheduler] Running scheduled daily blog article generation...');
-    runAutoBlogGen();
-  }, 24 * 60 * 60 * 1000);
-});
+  let clean; try { clean = decodeURIComponent(pathname); } catch { clean = '/404'; }
+  const base = path.join(__dirname, clean);
+  const file = PUBLIC.test(clean) && base.startsWith(__dirname) && [base, base + '.html', path.join(base, 'index.html')].find(isFile);
+  if (!file) { res.writeHead(404, { 'Content-Type': TYPES['.html'] }); return res.end(fs.readFileSync(path.join(__dirname, '404.html'))); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+}).listen(PORT, () => console.log(`HC Agency: http://localhost:${PORT}`));

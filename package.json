@@ -1,16 +1,10 @@
 {
   "name": "hc-agency-website",
-  "version": "1.0.0",
-  "description": "HC Agency — Premium Web Design Studio & AI Platform",
-  "main": "server.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "HC Agency: branding, websites and digital marketing in Tunis",
   "scripts": {
-    "start": "node server.js",
-    "generate-blog": "node scripts/generate-blog.js"
-  },
-  "keywords": [],
-  "author": "HC Agency",
-  "license": "ISC",
-  "dependencies": {
-    "@vercel/blob": "^2.8.0"
+    "pages": "node scripts/build.mjs",
+    "start": "node server.js"
   }
 }
