@@ -1,6 +1,6 @@
 // Page shell: head, header, footer and the phone bar, in French and English.
 import { SITE, asset, esc, waButton, wa, typo } from './lib.mjs';
-import { waIcon, mark } from './icons.mjs';
+import { waIcon } from './icons.mjs';
 
 export const routes = {
   home: { fr: '/', en: '/en' },
@@ -36,14 +36,18 @@ const T = {
   }
 };
 
-export const shell = ({ l, key, path, alt, title, desc, body, pieces = false, og, schema, hello, preload = '', noindex = false, dark = false }) => {
+// Pages with their own picture for link previews (WhatsApp, Instagram, Google).
+const CARDS = ['home', 'branding', 'sites', 'marketing', 'food', 'contact'];
+
+export const shell = ({ l, key, path, alt, title, desc, body, pieces = false, og, schema, hello, noindex = false }) => {
   const t = T[l], o = l === 'fr' ? 'en' : 'fr';
   const other = alt ?? routes[o === 'en' && key === 'tips' ? 'home' : key]?.[o] ?? routes.home[o];
   const hasAlt = Boolean(alt ?? (routes[key]?.fr && routes[key]?.en));
   const url = SITE.url + (path === '/' ? '' : path);
   const fr = l === 'fr' ? url : SITE.url + (other === '/' ? '' : other), en = l === 'en' ? url : SITE.url + other;
   const hi = hello ?? t.hello;
-  const image = SITE.url + (og ?? `/img/og-${l}.jpg`);
+  const image = SITE.url + (og ?? `/img/og/${CARDS.includes(key) ? key : 'home'}-${l}.jpg`);
+  const form = body.match(/data-form="(\d)"/)?.[1];   // the first shape the metal takes, on pages that show it
   const html = `<!doctype html>
 <html lang="${l}">
 <head>
@@ -63,21 +67,24 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preload" href="/fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-${preload}<link rel="stylesheet" href="${asset('/css/site.css')}">${pieces ? `
+<link rel="stylesheet" href="${asset('/css/site.css')}">${pieces ? `
 <link rel="stylesheet" href="${asset('/css/tables.css')}">` : ''}
-<script src="${asset('/js/site.js')}" defer></script>${schema ? `
+<script src="${asset('/js/site.js')}" defer></script>${form ? `
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seen'))document.documentElement.classList.add('seen')}catch{}</script>
+<script src="${asset('/js/metal.js')}" defer></script>` : ''}${schema ? `
 <script type="application/ld+json">${JSON.stringify(schema)}</script>` : ''}
 </head>
-<body${dark ? ' class="ends-dark"' : ''}>
-<a class="skip" href="#contenu">${t.skip}</a>
+<body>
+<a class="skip" href="#contenu">${t.skip}</a>${form ? `
+<div class="metal${/^\s*<section class="page-top" data-form/.test(body) ? ' low' : ''}" data-form="${form}" aria-hidden="true"></div>` : ''}
 <header class="top">
-  <div class="wrap top-in">
-    <a class="top-logo" href="${routes.home[l]}"><img src="/img/logo-navy.svg" alt="${t.home}" width="102" height="34"></a>
+  <div class="bar glass lens">
+    <a class="top-logo" href="${routes.home[l]}"><img src="/img/logo-white.svg" alt="${t.home}" width="96" height="32"></a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-open="${t.menu}" data-close="${t.close}">${t.menu}</button>
     <nav class="nav" id="nav" aria-label="${t.nav}">
       <ul>${t.links.map(([k, n]) => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${n}</a></li>`).join('')}</ul>
@@ -102,16 +109,16 @@ ${body}
     </ul><p>${t.hours}</p></div>
   </div>
   <div class="wrap foot-end"><span>© ${new Date().getFullYear()} HC Agency</span><ul>${t.legal.map(([k, n]) => `<li><a href="${routes[k][l]}">${n}</a></li>`).join('')}<li><a href="${other}" hreflang="${o}" lang="${o}">${t.other}</a></li></ul></div>
-  <a class="wabar" href="${esc(wa(hi))}" target="_blank" rel="noopener">${waIcon}<span>${t.write}</span></a>
 </footer>
+<aside aria-label="WhatsApp"><a class="wabar" href="${esc(wa(hi))}" target="_blank" rel="noopener">${waIcon}<span>${t.write}</span></a></aside>
 </body>
 </html>
 `;
   return l === 'fr' ? typo(html) : html;
 };
 
-// Dark closing section with the lit bar of the logo. One field, one button:
-// the visitor types a name and WhatsApp opens with the message written.
+// Closing section: the metal turns into a message. One field, one button: the
+// visitor types a name and WhatsApp opens with the message written.
 export const closing = l => {
   const t = l === 'fr' ? {
     h: 'Envoyez le nom de votre commerce. Vous recevez trois idées gratuites.',
@@ -124,17 +131,14 @@ export const closing = l => {
     label: 'Business name or Instagram link', ph: 'E.g. Chez Salma, La Marsa', btn: 'Send on WhatsApp',
     msg: 'Hello HC Agency, my business is {nom}. I’d like your three free ideas.'
   };
-  return `<section class="end" aria-labelledby="end-h">
-  <div class="wrap end-in">
-    <div class="end-mark">${mark}<i></i></div>
-    <div class="end-txt">
-      <h2 id="end-h">${t.h}</h2>
-      <p>${t.p}</p>
-      <form class="ideas" data-wa="${SITE.wa}" data-msg="${esc(t.msg)}">
-        <label for="ideas-n">${t.label}</label>
-        <div><input id="ideas-n" name="nom" type="text" autocomplete="organization" placeholder="${esc(t.ph)}" required maxlength="120"><button class="btn light" type="submit">${waIcon}<span>${t.btn}</span></button></div>
-      </form>
-    </div>
-  </div>
+  return `<section class="end" data-form="4" aria-labelledby="end-h">
+  <div class="wrap"><div class="end-t">
+    <h2 id="end-h">${t.h}</h2>
+    <p>${t.p}</p>
+    <form class="ideas glass lens" data-wa="${SITE.wa}" data-msg="${esc(t.msg)}">
+      <label for="ideas-n">${t.label}</label>
+      <div><input id="ideas-n" name="nom" type="text" autocomplete="organization" placeholder="${esc(t.ph)}" required maxlength="120"><button class="btn" type="submit">${waIcon}<span>${t.btn}</span></button></div>
+    </form>
+  </div></div>
 </section>`;
 };

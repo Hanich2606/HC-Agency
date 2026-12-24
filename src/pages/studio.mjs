@@ -40,10 +40,10 @@ const A = {
 
 export const about = l => {
   const t = A[l];
-  return shell({ l, key: 'about', path: routes.about[l], title: t.title, desc: t.desc, pieces: true, schema: { '@context': 'https://schema.org', ...business(l) }, body: `${pageTop(t.h1, t.lead)}
+  return shell({ l, key: 'about', path: routes.about[l], title: t.title, desc: t.desc, pieces: true, schema: { '@context': 'https://schema.org', ...business(l) }, body: `${pageTop(t.h1, t.lead, '', 0)}
 ${still(TABLES.find(x => x.id === 'maison'), l)}
 <section class="sec"><div class="wrap split"><h2>${t.one}</h2><p class="big">${t.oneP}</p></div></section>
-<section class="sec mist"><div class="wrap"><h2>${t.get}</h2><ul class="facts">${t.facts.map(([h, q]) => `<li><h3>${h}</h3><p>${q}</p></li>`).join('')}</ul></div></section>
+<section class="sec"><div class="wrap"><h2>${t.get}</h2><ul class="facts">${t.facts.map(([h, q]) => `<li><h3>${h}</h3><p>${q}</p></li>`).join('')}</ul></div></section>
 ${places(l)}
 <section class="sec tight"><div class="wrap split"><div><h2>${t.noH}</h2><p class="sub">${t.noP}</p></div><ul class="no">${t.no.map(x => `<li>${x}</li>`).join('')}</ul></div></section>
 ${closing(l)}` });
@@ -73,14 +73,14 @@ const C = {
 export const contact = l => {
   const t = C[l];
   const field = (n, extra, type = 'text') => `<p class="field"><label for="c-${n}">${t.f[n]}</label><input id="c-${n}" name="${n}" type="${type}" ${extra}></p>`;
-  return shell({ l, key: 'contact', path: routes.contact[l], title: t.title, desc: t.desc, hello: t.msg, body: `${pageTop(t.h1, t.lead)}
+  return shell({ l, key: 'contact', path: routes.contact[l], title: t.title, desc: t.desc, hello: t.msg, body: `${pageTop(t.h1, t.lead, '', 4)}
 <section class="reach"><div class="wrap reach-in">
   <div class="reach-l">
     <h2>${t.waH}</h2>${waButton(t.waB, t.msg)}<p class="tel"><a href="tel:+${SITE.wa}">${SITE.phone}</a></p>
     <h2>${t.mailH}</h2><p class="tel"><a href="mailto:${SITE.email}">${SITE.email}</a></p>
     <h2>${t.whereH}</h2><p>${t.where}</p>
   </div>
-  <form class="contact-form" action="${SITE.formspree}" method="post" data-ok="${esc(t.ok)}" data-no="${esc(t.no)}">
+  <form class="contact-form glass" action="${SITE.formspree}" method="post" data-ok="${esc(t.ok)}" data-no="${esc(t.no)}">
     <h2>${t.formH}</h2>
     <div class="two">${field('nom', 'autocomplete="name" required maxlength="80"')}${field('commerce', 'autocomplete="organization" required maxlength="120"')}</div>
     ${field('contact', 'autocomplete="tel" required maxlength="120"')}

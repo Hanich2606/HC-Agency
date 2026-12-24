@@ -6,40 +6,53 @@ import { routes } from './shell.mjs';
 export const priceOf = (x, l) => x.monthly && x.price === undefined ? perMonth(x.launch, l) : money(x.launch ?? x.price, l);
 export const find = id => [...offer.brand, ...offer.sites, ...offer.marketing, ...offer.packs, ...offer.care].find(x => x.id === id);
 
-// The three services, side by side. Pointing at one lifts its pieces on the table.
+// The three services, one screen each. The metal behind them melts from one
+// shape to the next: a registered mark, a pointer, a heart.
 const SERVICES = {
   fr: [
-    ['branding', 'Branding', 'Un logo, des couleurs et des imprimés que l’on reconnaît.', 'p-logo p-menu', ['logo', 'identite', 'menu', 'emballage'], 'Voir le branding'],
-    ['sites', 'Sites web', 'Un site rapide, clair sur téléphone et facile à trouver sur Google.', 'p-site', ['essentiel', 'professionnel', 'premium'], 'Voir les sites web'],
-    ['marketing', 'Marketing digital', 'Des posts, de la publicité et une fiche Google tenus chaque mois.', 'p-post', ['kit', 'posts8', 'campagne', 'google'], 'Voir le marketing digital']
+    ['branding', 'Branding', 'Un logo, des couleurs et des imprimés que l’on reconnaît.', ['logo', 'identite', 'menu', 'emballage'], 'Voir le branding'],
+    ['sites', 'Sites web', 'Un site rapide, clair sur téléphone et facile à trouver sur Google.', ['essentiel', 'professionnel', 'premium'], 'Voir les sites web'],
+    ['marketing', 'Marketing digital', 'Des posts, de la publicité et une fiche Google tenus chaque mois.', ['kit', 'posts8', 'campagne', 'google'], 'Voir le marketing digital']
   ],
   en: [
-    ['branding', 'Branding', 'A logo, colours and printed pieces people recognise.', 'p-logo p-menu', ['logo', 'identite', 'menu', 'emballage'], 'See branding'],
-    ['sites', 'Websites', 'A fast site, clear on a phone and easy to find on Google.', 'p-site', ['essentiel', 'professionnel', 'premium'], 'See websites'],
-    ['marketing', 'Digital marketing', 'Posts, ads and a Google profile, looked after every month.', 'p-post', ['kit', 'posts8', 'campagne', 'google'], 'See digital marketing']
+    ['branding', 'Branding', 'A logo, colours and printed pieces people recognise.', ['logo', 'identite', 'menu', 'emballage'], 'See branding'],
+    ['sites', 'Websites', 'A fast site, clear on a phone and easy to find on Google.', ['essentiel', 'professionnel', 'premium'], 'See websites'],
+    ['marketing', 'Digital marketing', 'Posts, ads and a Google profile, looked after every month.', ['kit', 'posts8', 'campagne', 'google'], 'See digital marketing']
   ]
 };
 
-const row = (x, l) => `<li><span>${x[l].name}</span><i class="dots"></i><b>${priceOf(x, l)}</b></li>`;
+export const services = l => SERVICES[l].map(([k, h, p, ids, more], i) => `<section class="step" data-form="${i + 1}" aria-labelledby="s-${k}"><div class="wrap"><div class="step-t">
+  <h2 id="s-${k}"><a href="${routes[k][l]}">${h}</a></h2><p>${p}</p>
+  <ul class="rows glass lens">${ids.map(id => { const x = find(id); return `<li><a href="${routes[k][l]}#${id}"><span>${x[l].name}</span><b>${priceOf(x, l)}</b></a></li>`; }).join('')}</ul>
+  <a class="more" href="${routes[k][l]}">${more}</a>
+</div></div></section>`).join('\n');
 
-export const services = (l, note) => `<section class="svc" aria-labelledby="svc-h"><div class="wrap">
-  <div class="svc-top"><h2 id="svc-h">${l === 'fr' ? 'Tout ce qui est posé ici peut porter votre nom.' : 'Everything laid out here can carry your name.'}</h2><p>${note}</p></div>
-  <div class="svc-cols">${SERVICES[l].map(([k, h, p, lift, ids, more]) => `<article data-prop="${lift}"><h3><a href="${routes[k][l]}">${h}</a></h3><p>${p}</p><ul>${ids.map(id => row(find(id), l)).join('')}</ul><a class="more" href="${routes[k][l]}">${more}</a></article>`).join('')}</div>
+// Three ways to start, on one slab of glass.
+export const startWith = l => {
+  const fr = l === 'fr', T = fr
+    ? { h: 'Trois façons de commencer.', p: 'Prix fixes, en dinars, écrits dans le devis avant de commencer. Ce sont les prix de lancement, pour nos cinq premiers clients.', all: 'Voir tous les prix, les options et l’entretien', for: 'Vous voulez un signe à vous, d’abord.', days: n => `Livré en ${n} jours`, sep: v => `Au lieu de ${v} séparément`, order: 'Commander', msg: n => `Bonjour HC Agency, je voudrais : ${n}. Mon commerce : ` }
+    : { h: 'Three ways to start.', p: 'Fixed prices in Tunisian dinars, written in the quote before we start. These are launch prices, for our first five clients.', all: 'See every price, the options and care plans', for: 'You want a sign of your own, first.', days: n => `Delivered in ${n} days`, sep: v => `Instead of ${v} separately`, order: 'Order', msg: n => `Hello HC Agency, I’d like: ${n}. My business is: ` };
+  const col = (id, cls, f, note) => { const x = find(id); return `<article class="${cls}"><h3>${x[l].name}</h3><p class="for">${f ?? x[l].for}</p><p class="price">${money(x.launch, l)}${x.monthly ? `<span>${fr ? 'par mois' : 'a month'}</span>` : ''}<small>${note(x)}</small></p><ul class="ticks">${x[l].items.map(i => `<li>${i}</li>`).join('')}</ul>${waButton(T.order, T.msg(x[l].name), cls === 'plate' ? 'btn' : 'btn ghost')}</article>`; };
+  return `<section class="sec" aria-labelledby="start-h"><div class="wrap">
+  <div class="head lit"><h2 id="start-h">${T.h}</h2><p>${T.p}</p></div>
+  <div class="over-light"><div class="slab glass lens">${col('logo', '', T.for, x => T.days(x.days))}${col('ouverture', 'plate', null, x => T.sep(money(x.separate, l)))}${col('marketing', '', null, x => T.sep(money(x.separate, l)))}</div></div>
+  <p class="after"><a class="more" href="${routes.pricing[l]}">${T.all}</a></p>
 </div></section>`;
+};
 
 export const packs = (l, ids = ['ouverture', 'marketing']) => {
   const fr = l === 'fr', p = routes.pricing[l];
   return `<div class="sets">${ids.map(id => { const x = find(id); return `<a class="set" id="${id}" href="${p}#${id}"${x.until ? ` data-until="${x.until}"` : ''}><strong>${x[l].name}</strong><b>${priceOf(x, l)}</b><span>${x[l].for} ${x[l].short}</span><small>${x.separate ? (fr ? `Au lieu de ${money(x.separate, l)} séparément` : `Instead of ${money(x.separate, l)} separately`) : (fr ? 'À commander avant le 24 janvier' : 'Order before 24 January')}</small></a>`; }).join('')}</div>`;
 };
 
-// A price list set like a restaurant's menu.
-const dish = (x, l, href) => `<li><a class="dish" href="${href}"><span class="dish-n">${x[l].name}</span><i class="dots"></i><span class="dish-p">${priceOf(x, l)}</span><span class="dish-d">${x[l].short}</span></a></li>`;
+// The prices that matter to a restaurant, on one sheet of glass.
+const dish = (x, l, href) => `<li><a class="dish" href="${href}"><span class="dish-n">${x[l].name}</span><span class="dish-p">${priceOf(x, l)}</span><span class="dish-d">${x[l].short}</span></a></li>`;
 const group = (h, items, l, href) => `<div class="carte-g"><h3>${h}</h3><ul>${items.map(x => dish(x, l, href(x))).join('')}</ul></div>`;
 
 export const carte = l => {
   const fr = l === 'fr', to = k => x => `${routes[k][l]}#${x.id}`;
-  return `<section class="sec carte-sec" aria-labelledby="carte-h">
-  <div class="wrap"><div class="carte">
+  return `<section class="sec" aria-labelledby="carte-h">
+  <div class="wrap over-light"><div class="carte glass lens">
     <div class="carte-top"><h2 id="carte-h">${fr ? 'Notre carte' : 'Our menu'}</h2><p>${fr ? 'Prix fixes, en dinars, écrits dans le devis avant de commencer. Ce sont les prix de lancement, pour nos cinq premiers clients.' : 'Fixed prices in Tunisian dinars, written in the quote before we start. These are launch prices, for our first five clients.'}</p></div>
     <div class="carte-cols">
       <div>${group(fr ? 'Pour commencer' : 'To start', [find('menu'), find('google'), find('kit')], l, x => to(x.id === 'menu' ? 'branding' : 'marketing')(x))}${group(fr ? 'Chaque mois' : 'Every month', [find('posts8'), find('campagne'), find('suivi')], l, to('marketing'))}</div>
@@ -71,7 +84,7 @@ export const PROJECTS = [
 ];
 export const EIGHT = { fr: { slug: 'huit-commerces', name: 'Huit commerces' }, en: { slug: 'eight-businesses', name: 'Eight businesses' } };
 
-export const workCard = (p, l, cls, sizes) => `<a class="job ${cls}" href="${routes.work[l]}/${p.slug}"><span class="job-i">${img(p.img + '.webp', p[l].alt, p.w ?? 1200, p.h ?? 1200, { small: p.slug === 'fresq' ? '' : p.img + '-s.webp', sizes })}</span><span class="job-t"><strong>${p[l].name}</strong><span>${p[l].kind}</span></span></a>`;
+export const workCard = (p, l, cls, sizes) => `<a class="job ${cls}" href="${routes.work[l]}/${p.slug}"><span class="job-i">${img(p.img + '.webp', p[l].alt, p.w ?? 1200, p.h ?? 1200, { small: p.slug === 'fresq' ? '' : p.img + '-s.webp', sizes })}</span><span class="job-t glass"><strong>${p[l].name}</strong><span>${p[l].kind}</span></span></a>`;
 
 export const workGrid = l => {
   const fr = l === 'fr', by = s => PROJECTS.find(p => p.slug === s);
@@ -85,24 +98,24 @@ ${workCard(by('nova'), l, 'j-wide', wide)}<div class="j-slim job-next"><p>${fr ?
 
 export const ramadan = (l, link = true) => {
   const r = find('ramadan'), fr = l === 'fr';
-  return `<section class="iftar" data-until="${r.until}" aria-labelledby="iftar-h">
+  return `<section class="season" data-until="${r.until}" aria-labelledby="iftar-h"><div class="iftar">
   <picture><source media="(max-width: 760px)" srcset="/img/tables/iftar-m.webp"><img src="/img/tables/iftar.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async"></picture>
-  <div class="wrap"><div class="iftar-t">
+  <div class="iftar-in"><div class="iftar-t glass lens">
     <h2 id="iftar-h">${fr ? 'Restaurants et cafés : Ramadan commence vers le 8 février.' : 'Restaurants and cafés: Ramadan starts around 8 February.'}</h2>
     <p>${fr ? 'Un menu iftar prêt à imprimer, une page en ligne avec son QR code et un bouton de réservation, et 8 posts pour tout le mois. Livré en 7 jours.' : 'An iftar menu ready to print, an online page with its QR code and a booking button, and 8 posts for the whole month. Delivered in 7 days.'}</p>
     <p class="iftar-p"><b>${money(r.launch, l)}</b><span>${fr ? 'À commander avant le 24 janvier' : 'Order before 24 January'}</span></p>
-    <div class="acts">${waButton(fr ? 'Commander le Pack Ramadan' : 'Order the Ramadan pack', fr ? 'Bonjour HC Agency, je veux le Pack Ramadan pour mon restaurant : ' : 'Hello HC Agency, I’d like the Ramadan pack for my restaurant: ', 'btn light')}${link ? `<a class="btn clear" href="${routes.food[l]}">${fr ? 'Voir la page restaurants' : 'See the restaurants page'}</a>` : ''}</div>
+    <div class="acts">${waButton(fr ? 'Commander le Pack Ramadan' : 'Order the Ramadan pack', fr ? 'Bonjour HC Agency, je veux le Pack Ramadan pour mon restaurant : ' : 'Hello HC Agency, I’d like the Ramadan pack for my restaurant: ')}${link ? `<a class="btn ghost" href="${routes.food[l]}">${fr ? 'Voir la page restaurants' : 'See the restaurants page'}</a>` : ''}</div>
   </div></div>
-</section>`;
+</div></section>`;
 };
 
 // Five launch places. Raise offer.launchTaken by one each time a client signs.
 export const places = l => {
   const fr = l === 'fr', taken = offer.launchTaken ?? 0, pro = find('professionnel'), n = offer.launchPlaces;
-  const seat = i => `<li${i < taken ? ' class="taken"' : ''}><b>${i + 1}</b><span>${i < taken ? (fr ? 'Prise' : 'Taken') : (fr ? 'Libre' : 'Free')}</span></li>`;
+  const seat = i => `<li${i < taken ? ' class="taken"' : ''}><img src="/img/metal/drop-${i + 1}.webp" alt="" width="380" height="380" loading="lazy" decoding="async"><span>${i < taken ? (fr ? 'Prise' : 'Taken') : (fr ? 'Libre' : 'Free')}</span></li>`;
   return `<section class="sec places" aria-labelledby="places-h">
   <div class="wrap">
-    <div class="places-t"><h2 id="places-h">${fr ? 'Cinq places au prix de lancement.' : 'Five places at the launch price.'}</h2>
+    <div class="places-t lit"><h2 id="places-h">${fr ? 'Cinq places au prix de lancement.' : 'Five places at the launch price.'}</h2>
     <p>${fr ? `HC Agency démarre et cherche ses cinq premiers clients. Vous payez moins : le site ${pro.fr.name} passe de ${money(pro.then, l)} à ${money(pro.launch, l)}. En échange, vous laissez un avis honnête et vous nous autorisez à montrer le travail.` : `HC Agency is new and looking for its first five clients. You pay less: the ${pro.en.name} site goes from ${money(pro.then, l)} to ${money(pro.launch, l)}. In return, you leave an honest review and let us show the work.`}</p></div>
     <ul class="seats">${Array.from({ length: n }, (_, i) => seat(i)).join('')}</ul>
     ${waButton(fr ? 'Prendre une place' : 'Take a place', fr ? 'Bonjour HC Agency, je voudrais une place au prix de lancement. Mon commerce : ' : 'Hello HC Agency, I’d like a launch place. My business is: ')}
@@ -127,8 +140,8 @@ export const steps = (l, title) => {
     ['Day 11', 'You ask for changes', 'Two rounds are included.'],
     ['Day 14', 'Your site is live', 'On your own domain name. You pay the remaining 50%.']
   ];
-  return `<section class="sec steps" aria-labelledby="steps-h"><div class="wrap">
-    <h2 id="steps-h">${title ?? (fr ? 'Un site Professionnel, jour par jour.' : 'A Professional site, day by day.')}</h2>
+  return `<section class="sec steps tight" aria-labelledby="steps-h"><div class="wrap">
+    <h2 class="lit" id="steps-h">${title ?? (fr ? 'Un site Professionnel, jour par jour.' : 'A Professional site, day by day.')}</h2>
     <ol>${s.map(([d, h, p]) => `<li><time>${d}</time><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>
   </div></section>`;
 };
@@ -157,7 +170,7 @@ export const FAQ = {
 export const faq = (l, items = FAQ[l], ask = true) => {
   const fr = l === 'fr';
   return `<section class="sec faq" aria-labelledby="faq-h"><div class="wrap faq-in">
-    <div class="faq-l"><h2 id="faq-h">${fr ? 'Vos questions.' : 'Your questions.'}</h2>${ask ? `
+    <div class="faq-l"><h2 class="lit" id="faq-h">${fr ? 'Vos questions.' : 'Your questions.'}</h2>${ask ? `
       <form class="ask" data-l="${l}" data-wa="${wa('')}">
         <label for="ask-q">${fr ? 'Une autre question ? Notre assistant répond tout de suite.' : 'Another question? Our assistant answers right away.'}</label>
         <div><input id="ask-q" name="q" type="text" maxlength="400" required placeholder="${fr ? 'Ex. Combien pour un logo et un site ?' : 'E.g. How much for a logo and a site?'}"><button class="btn" type="submit">${fr ? 'Demander' : 'Ask'}</button></div>

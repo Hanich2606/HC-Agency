@@ -46,7 +46,7 @@ const page = (l, key, t, body, pieces = true) => shell({ l, key, path: routes[ke
 
 export const branding = l => {
   const t = B[l];
-  return page(l, 'branding', t, `${pageTop(t.h1, t.lead, waButton(t.cta, t.msg))}
+  return page(l, 'branding', t, `${pageTop(t.h1, t.lead, waButton(t.cta, t.msg), 1)}
 ${logoWall()}
 <section class="offers"><div class="wrap">${offerRow('logo', l)}${offerRow('identite', l)}${offerRow('menu', l)}${offerRow('emballage', l)}${offerRow('imprime', l)}</div></section>
 ${timeline(t.how, t.steps)}
@@ -97,10 +97,10 @@ const S = {
 
 export const sites = l => {
   const t = S[l];
-  return page(l, 'sites', t, `${pageTop(t.h1, t.lead, waButton(t.cta, t.msg))}
+  return page(l, 'sites', t, `${pageTop(t.h1, t.lead, waButton(t.cta, t.msg), 2)}
 ${phoneRow(l)}
 <section class="sec"><div class="wrap">${plans(l)}</div></section>
-<section class="sec mist"><div class="wrap"><h2>${t.always}</h2><ul class="facts">${t.facts.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul></div></section>
+<section class="sec"><div class="wrap"><h2>${t.always}</h2><ul class="facts">${t.facts.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul></div></section>
 <section class="sec"><div class="wrap"><h2>${t.careH}</h2><p class="sub">${t.careP}</p><div class="gap">${care(l)}</div></div></section>
 <section class="sec tight"><div class="wrap"><h2>${t.optH}</h2>${options(l)}</div></section>
 ${steps(l)}
@@ -122,7 +122,8 @@ const M = {
             ['Semaine 4', ['Posts 7 et 8', 'Le bilan : appels, messages, visites', 'Les idées du mois suivant']]],
     noH: 'Ce que nous ne faisons pas.',
     no: ['Acheter des abonnés. Ils ne viendront jamais chez vous.', 'Promettre un nombre de clients. Nous promettons le travail, et nous montrons les chiffres.', 'Répondre aux messages à votre place. Vos clients veulent vous parler.', 'Garder vos accès. Les comptes restent à votre nom.'],
-    faq: [['Combien mettre dans la publicité ?', '150 DT suffisent pour un premier essai de deux semaines autour de chez vous. Vous payez Meta directement avec votre carte, et vous voyez chaque dinar dépensé.'],
+    faq: [['Combien mettre dans la publicité ?', '150 DT suffisent pour un premier essai de deux semaines autour de chez vous. Vous payez Meta directement, et vous voyez chaque dinar dépensé.'],
+          ['Comment payer Meta depuis la Tunisie ?', 'Meta ne prend pas les cartes en dinars. Il faut une carte technologique internationale, que vous demandez à votre banque : jusqu’à 1 000 DT par an pour une personne, 10 000 DT pour une société. Si vous n’en avez pas, écrivez-nous avant de commander la campagne.'],
           ['Combien de temps avant de voir un effet ?', 'Une campagne amène des messages en quelques jours. Les posts et la fiche Google demandent plutôt deux à trois mois réguliers. C’est pour cela que les services mensuels commencent par trois mois.'],
           ['Qui fait les photos ?', 'Vous, avec votre téléphone, et nous vous disons quoi prendre. Ou nous, avec la visite photo : une heure, 15 photos retouchées, 120 DT.'],
           ['Faites-vous des vidéos ?', 'Pas pour l’instant. Nous préférons bien faire huit posts que bâcler deux vidéos. Si vous avez déjà des vidéos, nous les programmons avec le reste.']]
@@ -140,7 +141,8 @@ const M = {
             ['Week 4', ['Posts 7 and 8', 'The summary: calls, messages, visits', 'Ideas for the next month']]],
     noH: 'What we don’t do.',
     no: ['Buy followers. They will never visit you.', 'Promise a number of customers. We promise the work, and we show the figures.', 'Answer messages for you. Your customers want to talk to you.', 'Keep your logins. The accounts stay in your name.'],
-    faq: [['How much should I put into ads?', '150 DT is enough for a first two-week test around your area. You pay Meta directly with your card, and you see every dinar spent.'],
+    faq: [['How much should I put into ads?', '150 DT is enough for a first two-week test around your area. You pay Meta directly, and you see every dinar spent.'],
+          ['How do I pay Meta from Tunisia?', 'Meta does not take cards in dinars. You need an international technology card, which you ask your bank for: up to 1,000 DT a year for a person, 10,000 DT for a company. If you don’t have one, write to us before ordering the campaign.'],
           ['How long before I see a difference?', 'A campaign brings messages within days. Posts and the Google profile take two to three steady months. That is why monthly services start with three months.'],
           ['Who takes the photos?', 'You do, with your phone, and we tell you what to shoot. Or we do, with the photo visit: one hour, 15 edited photos, 120 DT.'],
           ['Do you make videos?', 'Not yet. We would rather do eight posts well than rush two videos. If you already have videos, we schedule them with the rest.']]
@@ -149,11 +151,11 @@ const M = {
 
 export const marketing = l => {
   const t = M[l];
-  return page(l, 'marketing', t, `${pageTop(t.h1, t.lead, waButton(t.cta, t.msg))}
+  return page(l, 'marketing', t, `${pageTop(t.h1, t.lead, waButton(t.cta, t.msg), 3)}
 ${postRow(l)}
 <section class="offers"><div class="wrap">${offerRow('kit', l)}${offerRow('posts8', l)}${offerRow('campagne', l)}${offerRow('google', l)}</div>
 <div class="wrap">${offerPair('posts12', 'suivi', l)}</div></section>
-<section class="sec mist" id="marketing"><div class="wrap"><h2>${t.monthH}</h2><p class="sub">${t.monthP}</p><ol class="month">${t.month.map(([w, i]) => `<li><h3>${w}</h3><ul>${i.map(x => `<li>${x}</li>`).join('')}</ul></li>`).join('')}</ol></div></section>
+<section class="sec" id="marketing"><div class="wrap"><h2>${t.monthH}</h2><p class="sub">${t.monthP}</p><div class="over-light"><ol class="month slab glass lens">${t.month.map(([w, i]) => `<li><h3>${w}</h3><ul>${i.map(x => `<li>${x}</li>`).join('')}</ul></li>`).join('')}</ol></div></div></section>
 <section class="sec"><div class="wrap split"><h2>${t.noH}</h2><ul class="no">${t.no.map(x => { const [a, ...b] = x.split('. '); return `<li><strong>${a}.</strong> ${b.join('. ')}</li>`; }).join('')}</ul></div></section>
 ${faq(l, t.faq, false)}
 ${closing(l)}`);
@@ -190,11 +192,8 @@ const F = {
 
 export const food = l => {
   const t = F[l], by = s => PROJECTS.find(p => p.slug === s);
-  return page(l, 'food', t, `<section class="hero"><div class="wrap hero-in">
-  <h1>${t.h1}</h1>
-  <div class="hero-r"><p>${t.sub}</p><div class="acts">${waButton(t.a, t.msg)}<a class="btn ghost" href="#carte-h">${t.b}</a></div></div>
-</div></section>
-${stage(l, FOOD)}
+  return page(l, 'food', t, `${pageTop(t.h1, t.sub, `${waButton(t.a, t.msg)}<a class="btn ghost" href="#carte-h">${t.b}</a>`, 5)}
+<section class="sec">${stage(l, FOOD)}</section>
 ${carte(l)}
 ${ramadan(l, false)}
 <section class="sec"><div class="wrap"><div class="head"><h2>${t.wh}</h2><p>${t.wp}</p></div><div class="jobs">${['august', 'lumiere', 'nova'].map(s => workCard(by(s), l, 'j-slim j-site', '(max-width: 760px) 100vw, 34vw')).join('')}</div></div></section>

@@ -42,12 +42,12 @@ export const postRow = l => `<div class="wall feed" aria-hidden="true">${['cafe'
 
 export const plans = l => {
   const fr = l === 'fr';
-  return `<div class="plans">${offer.sites.map(x => `<article id="${x.id}"${x.advised ? ' class="adv"' : ''}><h2>${x[l].name}</h2><p class="price">${money(x.launch, l)}</p><p class="small">${after(x, l)}<br>${delay(x, l)}</p><p class="for">${x[l].for}</p>${list(x[l].items)}${waButton(fr ? `Choisir ${x.fr.name}` : `Choose ${x.en.name}`, fr ? `Bonjour HC Agency, je voudrais un site ${x.fr.name}. Mon commerce : ` : `Hello HC Agency, I’d like a ${x.en.name} site. My business is: `, x.advised ? 'btn light' : 'btn')}</article>`).join('')}</div>`;
+  return `<div class="over-light"><div class="slab plans glass lens">${offer.sites.map(x => `<article id="${x.id}"${x.advised ? ' class="plate"' : ''}><h2>${x[l].name}</h2><p class="for">${x[l].for}</p><p class="price">${money(x.launch, l)}<small>${after(x, l)}<br>${delay(x, l)}</small></p>${list(x[l].items)}${waButton(fr ? `Choisir ${x.fr.name}` : `Choose ${x.en.name}`, fr ? `Bonjour HC Agency, je voudrais un site ${x.fr.name}. Mon commerce : ` : `Hello HC Agency, I’d like a ${x.en.name} site. My business is: `, x.advised ? 'btn' : 'btn ghost')}</article>`).join('')}</div></div>`;
 };
 
 export const options = l => {
   const fr = l === 'fr';
-  return `<ul class="opts">${offer.options.map(o => `<li><span>${o[l].name}${o[l].note ? `<small>${o[l].note}</small>` : ''}</span><i class="dots"></i><b>${money(o.price, l)}${o.monthly ? `<small>${fr ? 'puis' : 'then'} ${perMonth(o.monthly, l)}</small>` : ''}</b></li>`).join('')}</ul>`;
+  return `<ul class="opts">${offer.options.map(o => `<li><span>${o[l].name}${o[l].note ? `<small>${o[l].note}</small>` : ''}</span><b>${money(o.price, l)}${o.monthly ? `<small>${fr ? 'puis' : 'then'} ${perMonth(o.monthly, l)}</small>` : ''}</b></li>`).join('')}</ul>`;
 };
 
 export const care = l => {
@@ -55,5 +55,6 @@ export const care = l => {
   return `<div class="pair">${offer.care.map(x => `<article id="${x.id}"><h3>${x[l].name}</h3><p class="price">${perMonth(x.launch, l)}</p><p class="small">${fr ? 'ou' : 'or'} ${money(x.year, l)} ${fr ? 'par an' : 'a year'}</p>${list(x[l].items)}</article>`).join('')}</div>`;
 };
 
-export const pageTop = (h1, lead, acts = '') => `<section class="page-top"><div class="wrap"><h1>${h1}</h1><p class="lead">${lead}</p>${acts ? `<div class="acts">${acts}</div>` : ''}</div></section>`;
+// Top of an inner page. With a form number, the metal shows behind it in that shape.
+export const pageTop = (h1, lead, acts = '', form) => `<section class="page-top"${form === undefined ? '' : ` data-form="${form}"`}><div class="wrap"><div class="page-t"><h1>${h1}</h1><p class="lead">${lead}</p>${acts ? `<div class="acts">${acts}</div>` : ''}</div></div></section>`;
 export { TABLES };

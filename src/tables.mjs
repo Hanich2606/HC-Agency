@@ -18,7 +18,7 @@ export const TABLES = [
     id: 'poisson', brand: 'Bouri', mark: fish,
     fr: {
       tab: 'Restaurant', kind: 'Poisson et grillades',
-      alt: 'Un loup grillé sur une table en bois bleu, avec le menu, la carte, le site et un post du restaurant Bouri.',
+      alt: 'Un loup grillé sur une table en bois bleu, avec la carte, le site et un post du restaurant Bouri.',
       menu: [['Pour commencer', [['Salade méchouia', '12'], ['Brik au thon', '7'], ['Soupe de poisson', '14'], ['Calamars frits', '26']]],
              ['Au gril', [['Loup', '38'], ['Daurade', '36'], ['Rouget', '34'], ['Crevettes royales', '48']]]],
       foot: 'Le poisson change chaque matin. Demandez l’ardoise.',
@@ -28,7 +28,7 @@ export const TABLES = [
     },
     en: {
       tab: 'Restaurant', kind: 'Fish and grill',
-      alt: 'A grilled sea bass on a blue wooden table, with the menu, card, website and post of a restaurant called Bouri.',
+      alt: 'A grilled sea bass on a blue wooden table, with the card, website and post of a restaurant called Bouri.',
       menu: [['To start', [['Grilled pepper salad', '12'], ['Tuna brik', '7'], ['Fish soup', '14'], ['Fried calamari', '26']]],
              ['From the grill', [['Sea bass', '38'], ['Sea bream', '36'], ['Red mullet', '34'], ['King prawns', '48']]]],
       foot: 'The catch changes every morning. Ask for the board.',
@@ -41,7 +41,7 @@ export const TABLES = [
     id: 'cafe', brand: 'KÀFÉNA', mark: cup,
     fr: {
       tab: 'Café', kind: 'Café de spécialité',
-      alt: 'Un cappuccino et des makroudhs sur une table abricot, avec le menu, le sous-verre, le site et un post du café KÀFÉNA.',
+      alt: 'Un cappuccino et des makroudhs sur une table abricot, avec le sous-verre, le site et un post du café KÀFÉNA.',
       menu: [['Chaud', [['Espresso', '3,5'], ['Cappuccino', '6'], ['Latte noisette', '8'], ['Thé aux pignons', '7']]],
              ['À croquer', [['Makroudh, les trois', '5'], ['Cake à l’orange', '8'], ['Tartine huile d’olive', '9']]]],
       foot: 'Torréfié à Tunis, chaque semaine.',
@@ -51,7 +51,7 @@ export const TABLES = [
     },
     en: {
       tab: 'Café', kind: 'Speciality coffee',
-      alt: 'A cappuccino and date pastries on an apricot table, with the menu, coaster, website and post of a café called KÀFÉNA.',
+      alt: 'A cappuccino and date pastries on an apricot table, with the coaster, website and post of a café called KÀFÉNA.',
       menu: [['Hot', [['Espresso', '3.5'], ['Cappuccino', '6'], ['Hazelnut latte', '8'], ['Pine nut tea', '7']]],
              ['To nibble', [['Makroudh, three', '5'], ['Orange cake', '8'], ['Olive oil toast', '9']]]],
       foot: 'Roasted in Tunis, every week.',
@@ -64,7 +64,7 @@ export const TABLES = [
     id: 'soir', brand: 'GHABA', mark: trees,
     fr: {
       tab: 'Table du soir', kind: 'Cuisine au feu de bois',
-      alt: 'Un filet de bœuf grillé sur une nappe verte, avec le menu, la carte, le site et un post du restaurant Ghaba.',
+      alt: 'Un filet de bœuf grillé sur une nappe verte, avec la carte, le site et un post du restaurant Ghaba.',
       menu: [['Premiers feux', [['Carottes à la braise', '19'], ['Poulpe, citron brûlé', '42'], ['Pain au levain, beurre fumé', '9']]],
              ['Le foyer', [['Filet de bœuf, jus au thym', '64'], ['Épaule d’agneau', '58'], ['Mérou en feuille', '62']]]],
       foot: 'Service du soir, du mardi au dimanche.',
@@ -74,7 +74,7 @@ export const TABLES = [
     },
     en: {
       tab: 'Evening dining', kind: 'Wood-fired kitchen',
-      alt: 'Grilled beef fillet on a green tablecloth, with the menu, card, website and post of a restaurant called Ghaba.',
+      alt: 'Grilled beef fillet on a green tablecloth, with the card, website and post of a restaurant called Ghaba.',
       menu: [['First fires', [['Ember-roasted carrots', '19'], ['Octopus, burnt lemon', '42'], ['Sourdough, smoked butter', '9']]],
              ['The hearth', [['Beef fillet, thyme jus', '64'], ['Lamb shoulder', '58'], ['Grouper in leaf', '62']]]],
       foot: 'Dinner, Tuesday to Sunday.',
@@ -87,7 +87,7 @@ export const TABLES = [
     id: 'rapide', brand: 'Harr!', mark: chili,
     fr: {
       tab: 'Fast-food', kind: 'Fricassés et frites',
-      alt: 'Des fricassés et des frites sur une table jaune, avec le menu, l’autocollant, le site et un post du fast-food Harr!',
+      alt: 'Des fricassés et des frites sur une table jaune, avec l’autocollant, le site et un post du fast-food Harr!',
       menu: [['Fricassés', [['Thon, œuf, olive', '3,5'], ['Double harissa', '4'], ['Merguez', '4,5']]],
              ['Avec', [['Frites au cumin', '4'], ['Citronnade', '3,5'], ['Box : 4 fricassés, frites', '17']]]],
       foot: 'Ça pique. C’est normal.',
@@ -97,7 +97,7 @@ export const TABLES = [
     },
     en: {
       tab: 'Fast food', kind: 'Fricassés and fries',
-      alt: 'Fricassé sandwiches and fries on a yellow table, with the menu, sticker, website and post of a fast-food place called Harr!',
+      alt: 'Fricassé sandwiches and fries on a yellow table, with the sticker, website and post of a fast-food place called Harr!',
       menu: [['Fricassés', [['Tuna, egg, olive', '3.5'], ['Double harissa', '4'], ['Merguez', '4.5']]],
              ['With', [['Cumin fries', '4'], ['Lemonade', '3.5'], ['Box: 4 fricassés, fries', '17']]]],
       foot: 'It burns. That’s normal.',
@@ -110,7 +110,7 @@ export const TABLES = [
     id: 'iftar', brand: 'Lamma', ar: 'لمّة', mark: star,
     fr: {
       tab: 'Iftar', kind: 'Table de Ramadan',
-      alt: 'Une chorba, un brik et des dattes sur une nappe bleu nuit, avec le menu iftar, la carte, le site et un post du restaurant Lamma.',
+      alt: 'Une chorba, un brik et des dattes sur une nappe bleu nuit, avec la carte, le site et un post du restaurant Lamma.',
       menu: [['Menu iftar', [['Dattes et lben', ''], ['Chorba frik', ''], ['Brik à l’œuf', ''], ['Salade méchouia', ''], ['Couscous à l’agneau', ''], ['Zlabia et thé', '']]]],
       price: '65 DT par personne',
       foot: 'Réservez avant 16h.',
@@ -120,7 +120,7 @@ export const TABLES = [
     },
     en: {
       tab: 'Iftar', kind: 'Ramadan table',
-      alt: 'Chorba, brik and dates on a midnight blue cloth, with the iftar menu, card, website and post of a restaurant called Lamma.',
+      alt: 'Chorba, brik and dates on a midnight blue cloth, with the card, website and post of a restaurant called Lamma.',
       menu: [['Iftar menu', [['Dates and buttermilk', ''], ['Chorba frik', ''], ['Egg brik', ''], ['Grilled pepper salad', ''], ['Lamb couscous', ''], ['Zlabia and tea', '']]]],
       price: '65 DT per person',
       foot: 'Book before 16:00.',
@@ -133,7 +133,7 @@ export const TABLES = [
     id: 'salon', brand: 'mochta', mark: comb,
     fr: {
       tab: 'Salon de beauté', kind: 'Coiffure et soins',
-      alt: 'Un peigne, des ciseaux, un miroir et du jasmin sur un comptoir vert, avec la carte des soins, la carte de visite, le site et un post du salon mochta.',
+      alt: 'Un peigne, des ciseaux, un miroir et du jasmin sur un comptoir vert, avec la carte de visite, le site et un post du salon mochta.',
       menu: [['Cheveux', [['Coupe et brushing', '45'], ['Coloration', '120'], ['Lissage doux', '180'], ['Coiffure de mariée', '350']]],
              ['Mains et visage', [['Manucure', '35'], ['Soin du visage', '70'], ['Henné', '60']]]],
       foot: 'Sur rendez-vous, du mardi au dimanche.',
@@ -143,7 +143,7 @@ export const TABLES = [
     },
     en: {
       tab: 'Beauty salon', kind: 'Hair and beauty',
-      alt: 'A comb, scissors, a mirror and jasmine on a green counter, with the price list, card, website and post of a salon called mochta.',
+      alt: 'A comb, scissors, a mirror and jasmine on a green counter, with the card, website and post of a salon called mochta.',
       menu: [['Hair', [['Cut and blow-dry', '45'], ['Colour', '120'], ['Gentle straightening', '180'], ['Bridal hair', '350']]],
              ['Hands and face', [['Manicure', '35'], ['Facial', '70'], ['Henna', '60']]]],
       foot: 'By appointment, Tuesday to Sunday.',
@@ -156,7 +156,7 @@ export const TABLES = [
     id: 'boutique', brand: 'Fakhar', mark: bowl,
     fr: {
       tab: 'Boutique', kind: 'Poterie de Nabeul',
-      alt: 'Un bol vert, une tasse et du papier rose sur une nappe bordeaux, avec le catalogue, l’étiquette, le site et un post de la boutique Fakhar.',
+      alt: 'Un bol vert, une tasse et du papier rose sur une nappe bordeaux, avec l’étiquette, le site et un post de la boutique Fakhar.',
       menu: [['Bols', [['Grand bol peint', '89'], ['Petit bol', '45'], ['Tasse émaillée', '28']]],
              ['Table', [['Assiette rose', '38'], ['Assiette verte', '42'], ['Cuillère en olivier', '18']]]],
       foot: 'Chaque pièce est tournée à la main.',
@@ -166,7 +166,7 @@ export const TABLES = [
     },
     en: {
       tab: 'Shop', kind: 'Pottery from Nabeul',
-      alt: 'A green bowl, a cup and pink paper on a burgundy cloth, with the catalogue, tag, website and post of a shop called Fakhar.',
+      alt: 'A green bowl, a cup and pink paper on a burgundy cloth, with the tag, website and post of a shop called Fakhar.',
       menu: [['Bowls', [['Large painted bowl', '89'], ['Small bowl', '45'], ['Glazed cup', '28']]],
              ['Table', [['Pink plate', '38'], ['Green plate', '42'], ['Olive wood spoon', '18']]]],
       foot: 'Every piece is thrown by hand.',
@@ -179,7 +179,7 @@ export const TABLES = [
     id: 'maison', brand: 'Dar Hbaq', mark: door,
     fr: {
       tab: 'Maison d’hôtes', kind: 'Maison d’hôtes',
-      alt: 'Un chapeau, une clé et un thé à la menthe sur une table turquoise, avec la liste des chambres, le porte-clés, le site et un post de la maison Dar Hbaq.',
+      alt: 'Un chapeau, une clé et un thé à la menthe sur une table turquoise, avec le porte-clés, le site et un post de la maison Dar Hbaq.',
       menu: [['Les chambres', [['Chambre patio', '210'], ['Chambre terrasse', '260'], ['Suite jardin', '340']]],
              ['En plus', [['Dîner à la table commune', '55'], ['Hammam', '40'], ['Transfert aéroport', '45']]]],
       foot: 'Prix par nuit, petit déjeuner compris.',
@@ -189,7 +189,7 @@ export const TABLES = [
     },
     en: {
       tab: 'Guest house', kind: 'Guest house',
-      alt: 'A sun hat, a key and mint tea on a turquoise table, with the room list, key tag, website and post of a guest house called Dar Hbaq.',
+      alt: 'A sun hat, a key and mint tea on a turquoise table, with the key tag, website and post of a guest house called Dar Hbaq.',
       menu: [['Rooms', [['Patio room', '210'], ['Terrace room', '260'], ['Garden suite', '340']]],
              ['Extras', [['Dinner at the long table', '55'], ['Hammam', '40'], ['Airport transfer', '45']]]],
       foot: 'Price per night, breakfast included.',
@@ -202,7 +202,7 @@ export const TABLES = [
 
 // The home page shows every kind of business; the restaurant page only its own.
 export const pick = ids => ids.map(id => TABLES.find(t => t.id === id));
-export const FRONT = ['poisson', 'cafe', 'salon', 'boutique', 'maison', 'rapide'];
+export const FRONT = ['salon', 'boutique', 'maison', 'cafe', 'poisson', 'rapide'];
 export const FOOD = ['poisson', 'cafe', 'soir', 'rapide', 'iftar'];
 
 const word = t => t.ar ? `<span class="bw" lang="ar" dir="rtl">${t.ar}</span><span class="bw">${t.brand}</span>` : `<span class="bw">${t.brand}</span>`;

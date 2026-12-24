@@ -1,4 +1,4 @@
-// HC Agency website: the table switcher, the phone menu, and the small forms.
+// HC Agency website: the glass, the phone menu, the brand switcher and the small forms.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -7,10 +7,9 @@
   const now = new Date();
   $$('[data-until]').forEach(el => { if (now > new Date(el.dataset.until + 'T23:59:59')) el.hidden = true; });
 
-  // Header line, and the WhatsApp bar on phones once the first screen is gone.
-  const top = $('.top'), bar = $('.wabar'), form = $('.contact-form');
+  // The WhatsApp bar on phones, once the first screen is gone.
+  const bar = $('.wabar'), form = $('.contact-form');
   const onScroll = () => {
-    top?.classList.toggle('stuck', scrollY > 8);
     const end = $('.end')?.getBoundingClientRect();
     bar?.classList.toggle('up', !form && scrollY > innerHeight * .8 && !(end && end.top < innerHeight * .6));
   };
@@ -28,25 +27,49 @@
   burger?.addEventListener('click', () => setNav(!nav.classList.contains('open')));
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav?.classList.contains('open')) { setNav(false); burger.focus(); } });
 
-  // The table: choose another business.
-  const tabs = $$('.tab'), scenes = $$('.show .scene');
+  // Liquid glass: bend what lies behind the edge of a pane, as thick glass does.
+  // The bend is a picture: red and green say how far each point looks inwards.
+  // Only Chromium runs such a filter on a backdrop; elsewhere the pane just blurs.
+  const NS = 'http://www.w3.org/2000/svg';
+  const bend = (el, id) => {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h) return;
+    const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2), rim = Math.min(h / 2, 34), step = 2;
+    const W = Math.ceil(w / step), H = Math.ceil(h / step), c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = W; c.height = H;
+    const map = x.createImageData(W, H), d = map.data;
+    for (let j = 0, i = 0; j < H; j++) for (let k = 0; k < W; k++, i += 4) {
+      const px = (k + .5) * step - w / 2, py = (j + .5) * step - h / 2, qx = Math.abs(px) - w / 2 + r, qy = Math.abs(py) - h / 2 + r;
+      const ox = Math.max(qx, 0), oy = Math.max(qy, 0), len = Math.hypot(ox, oy), deep = r - len - Math.min(Math.max(qx, qy), 0);
+      const n = Math.max(0, 1 - Math.max(deep, 0) / rim), pull = n * n * n * 127;
+      const nx = len ? ox / len : qx > qy ? 1 : 0, ny = len ? oy / len : qx > qy ? 0 : 1;
+      d[i] = 128 - Math.sign(px) * nx * pull; d[i + 1] = 128 - Math.sign(py) * ny * pull; d[i + 2] = 128; d[i + 3] = 255;
+    }
+    x.putImageData(map, 0, 0);
+    let svg = $('#lenses');
+    if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.id = 'lenses'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0'; document.body.append(svg); }
+    $('#' + id)?.remove();
+    svg.insertAdjacentHTML('beforeend', `<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${Math.round(rim * 2.1)}" xChannelSelector="R" yChannelSelector="G"/></filter>`);
+    el.style.setProperty('--lens', `url(#${id})`); el.classList.add('bent');
+  };
+  if (navigator.userAgentData?.brands.some(b => b.brand === 'Chromium') && !matchMedia('(prefers-reduced-transparency: reduce)').matches) {
+    const seen = new ResizeObserver(list => list.forEach(({ target }) => bend(target, target.dataset.lens)));
+    $$('.lens').forEach((el, i) => { el.dataset.lens = 'lens-' + i; seen.observe(el); });
+  }
+
+  // Pick another trade: the glass thumb slides, the scene changes.
+  const tabs = $$('.tab'), scenes = $$('.show .scene'), thumb = $('.thumb');
+  const slide = tab => { thumb.style.setProperty('--x', tab.offsetLeft + 'px'); thumb.style.setProperty('--w', tab.offsetWidth + 'px'); };
+  if (thumb) new ResizeObserver(() => slide(tabs.find(t => t.getAttribute('aria-pressed') === 'true'))).observe(thumb.parentElement);
   tabs.forEach(tab => {
     const scene = $('#scene-' + tab.dataset.scene);
     tab.addEventListener('pointerenter', () => { const i = $('picture img', scene); if (i) i.loading = 'eager'; }, { once: true });
     tab.addEventListener('click', () => {
       tabs.forEach(t => t.setAttribute('aria-pressed', t === tab));
       scenes.forEach(s => s.classList.toggle('on', s === scene));
-      scene.classList.remove('lay'); void scene.offsetWidth; scene.classList.add('lay');
-      tab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+      slide(tab);
+      const row = tab.parentElement; row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
     });
-  });
-  // Pointing at a service lifts its pieces on the table.
-  $$('[data-prop]').forEach(a => {
-    const lift = on => a.dataset.prop.split(' ').forEach(p => $('.show .scene.on .' + p)?.classList.toggle('up', on));
-    a.addEventListener('pointerenter', () => lift(true));
-    a.addEventListener('pointerleave', () => lift(false));
-    a.addEventListener('focusin', () => lift(true));
-    a.addEventListener('focusout', () => lift(false));
   });
 
   // Price list: tick lines, read the bill, send it on WhatsApp.

@@ -66,14 +66,14 @@ export const pricing = l => {
 <div class="wrap"><nav class="jump" aria-label="${t.nav}">${t.groups.map(([k, n]) => `<a href="#g-${k}">${n}</a>`).join('')}</nav></div>
 <section class="list"><div class="wrap list-in">
   <div class="list-l">${t.groups.map(([k, n, page]) => `<section class="pl" id="g-${k}" aria-labelledby="h-${k}"><div class="pl-h"><h2 id="h-${k}">${n}</h2>${page ? `<a class="more" href="${routes[page][l]}">${t.more}</a>` : `<p>${t.notes[k]}</p>`}</div><ul>${offer[k].map(x => line(x, l)).join('')}</ul></section>`).join('')}</div>
-  <aside class="bill" id="liste" data-l="${l}" data-wa="${SITE.wa}" data-sum="${t.sum}">
+  <aside class="bill glass" id="liste" data-l="${l}" data-wa="${SITE.wa}" data-sum="${t.sum}">
     <h2>${t.bill}</h2>
     <p class="bill-empty">${t.empty}</p>
     <div class="bill-on" aria-live="polite" hidden><ul></ul><dl><div class="bill-once"><dt>${t.once}</dt><dd></dd></div><div class="bill-month"><dt>${t.month}</dt><dd></dd></div></dl><div class="bill-tip" hidden></div>${waButton(t.send, '')}<small>${t.foot}</small></div>
   </aside>
 </div></section>
 ${places(l)}
-<section class="sec mist"><div class="wrap split"><h2>${t.rulesH}</h2><ul class="no">${offer.terms[l].map(x => `<li>${x}</li>`).join('')}</ul></div></section>
+<section class="sec"><div class="wrap split"><h2>${t.rulesH}</h2><ul class="no">${offer.terms[l].map(x => `<li>${x}</li>`).join('')}</ul></div></section>
 ${faq(l, t.faq)}
 ${fr ? `<div class="wrap read"><a class="more" href="/conseils/combien-coute-un-site-web-en-tunisie">${t.guide}</a></div>` : ''}
 ${closing(l)}`;
