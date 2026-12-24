@@ -116,7 +116,7 @@ void main(){
   float px=1.3/(uRes.y*uScale*2.6);
   if(disc>0.){
     float t=-b-sqrt(disc), far=-b+sqrt(disc), tn=t, rn=1e3;
-    for(int i=0;i<STEPS;i++){ float d=map(ro+rd*t); float q=d/t; if(q<rn){rn=q;tn=t;} if(d<.0009||t>far) break; t+=d*.78; }
+    for(int i=0;i<STEPS;i++){ float d=map(ro+rd*t); float q=d/t; if(q<rn){rn=q;tn=t;} if(d<.0009){rn=0.;break;} if(t>far) break; t+=d*.78; }
     near=rn*tn; cov=1.-smoothstep(px*.25,px*1.25,rn);
     if(cov>0.){
       t=tn; tH=t; vec3 p=ro+rd*t, n=nrm(p), r=reflect(rd,n);
