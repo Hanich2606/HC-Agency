@@ -20,7 +20,7 @@ const T = {
     lead: 'Cochez ce qu’il vous faut. La liste fait le total et l’envoie sur WhatsApp, puis vous recevez un devis d’une page. Rien n’est commandé avant votre signature.',
     groups: [['packs', 'Packs', ''], ['brand', 'Branding', 'branding'], ['sites', 'Sites web', 'sites'], ['marketing', 'Marketing digital', 'marketing'], ['care', 'Entretien du site', ''], ['options', 'Options', '']],
     notes: { care: 'Hébergement et nom de domaine compris, sans engagement.', packs: 'Moins chers que les mêmes services achetés un par un.', options: 'À ajouter à un site, un menu ou un logo.' },
-    more: 'Voir en détail', nav: 'Aller à',
+    more: 'Voir en détail', example: 'Voir un exemple', nav: 'Aller à',
     then: 'puis', days: n => `Livré en ${n} jours.`, year: 'ou', perYear: 'par an', before: 'Avant le 24 janvier', instead: 'au lieu de',
     bill: 'Votre liste', empty: 'Cochez un service : le total s’écrit ici.', once: 'À payer une fois', month: 'Chaque mois', send: 'Envoyer sur WhatsApp', who: 'Votre commerce', opt: 'facultatif', copy: 'Copier le lien de cette liste', done: 'Lien copié', manual: 'Copiez l’adresse de la page', msg: 'Bonjour HC Agency, j’ai lu vos tarifs. Mon commerce : ',
     foot: 'Prix de lancement. Vous recevez un devis sous 24 h, et vous décidez ensuite.', sum: 'Envoyer',
@@ -40,7 +40,7 @@ const T = {
     lead: 'Tick what you need. The list adds it up and sends it on WhatsApp, then you get a one-page quote. Nothing is ordered until you sign.',
     groups: [['packs', 'Packs', ''], ['brand', 'Branding', 'branding'], ['sites', 'Websites', 'sites'], ['marketing', 'Digital marketing', 'marketing'], ['care', 'Website care', ''], ['options', 'Options', '']],
     notes: { care: 'Hosting and domain name included, cancel any time.', packs: 'Cheaper than the same services bought one by one.', options: 'To add to a website, a menu or a logo.' },
-    more: 'See the details', nav: 'Jump to',
+    more: 'See the details', example: 'See an example, in French', nav: 'Jump to',
     then: 'then', days: n => `Delivered in ${n} days.`, year: 'or', perYear: 'a year', before: 'Before 24 January', instead: 'instead of',
     bill: 'Your list', empty: 'Tick a service and the total appears here.', once: 'To pay once', month: 'Every month', send: 'Send on WhatsApp', who: 'Your business', opt: 'optional', copy: 'Copy the link to this list', done: 'Link copied', manual: 'Copy the address of this page', msg: 'Hello HC Agency, I’ve read your prices. My business is: ',
     foot: 'Launch prices. You get a quote within 24 hours, then you decide.', sum: 'Send',
@@ -62,7 +62,7 @@ const line = (x, l) => {
     : x.then ? `${t.then} ${money(x.then, l)}`
     : typeof x.monthly === 'number' ? `${t.then} ${perMonth(x.monthly, l)}` : '';
   const text = [x[l].short ?? x[l].note, x[l].priceNote && x[l].priceNote + '.', x.days ? t.days(x.days) : ''].filter(Boolean).map(s => s[0].toUpperCase() + s.slice(1)).join(' ');
-  return `<li id="${x.id}"${x.until ? ` data-until="${x.until}"` : ''}><label><input type="checkbox" value="${x.id}" data-name="${esc(x[l].name)}" data-once="${once}" data-month="${month}"${price == null ? ' data-quote' : ''}${ONE_OF[x.id] ? ` data-one="${ONE_OF[x.id]}"` : ''}${CONTAINS[x.id] ? ` data-in="${CONTAINS[x.id]}"` : ''}><span class="pl-n">${x[l].name}</span><span class="pl-p">${monthly ? perMonth(price, l) : money(price, l)}</span>${text ? `<span class="pl-d">${text}</span>` : ''}${under ? `<span class="pl-u">${under}</span>` : ''}</label></li>`;
+  return `<li id="${x.id}"${x.until ? ` data-until="${x.until}"` : ''}><label><input type="checkbox" value="${x.id}" data-name="${esc(x[l].name)}" data-once="${once}" data-month="${month}"${price == null ? ' data-quote' : ''}${ONE_OF[x.id] ? ` data-one="${ONE_OF[x.id]}"` : ''}${CONTAINS[x.id] ? ` data-in="${CONTAINS[x.id]}"` : ''}><span class="pl-n">${x[l].name}</span><span class="pl-p">${monthly ? perMonth(price, l) : money(price, l)}</span>${text ? `<span class="pl-d">${text}</span>` : ''}${under ? `<span class="pl-u">${under}</span>` : ''}</label>${x.example ? `<a class="more pl-x" href="${x.example}">${t.example}</a>` : ''}</li>`;
 };
 
 export const pricing = l => {

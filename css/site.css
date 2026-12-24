@@ -275,6 +275,7 @@ main > [data-form] { z-index: 2; }
 .iftar h2 { font-size: clamp(1.9rem, 3.1vw, 2.9rem); line-height: 1.05; }
 .iftar p { margin-top: 18px; font-size: 1.125rem; }
 .iftar .iftar-p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 24px 0; color: #f6cf93; }
+.iftar .more { display: inline-block; margin-top: 22px; }
 .iftar-p b { font-size: 2.75rem; font-weight: 400; letter-spacing: -.045em; line-height: 1; color: #fff; }
 
 /* ---------- Five places: five drops of metal ---------- */
@@ -434,6 +435,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--blue); outl
 .pl-p { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pl-d { grid-column: 2; font-size: 1rem; line-height: 1.42; max-width: 52ch; }
 .pl-u { grid-column: 3; color: var(--mute); font-size: 1rem; line-height: 1.42; text-align: right; }
+.pl-x { display: inline-block; margin: -9px 0 22px 46px; }
 .pl li:target label { box-shadow: inset 3px 0 0 var(--blue); padding-left: 18px; }
 .bill { --r: 32px; position: sticky; top: calc(var(--top) + 8px); padding: 30px 30px 32px; background: radial-gradient(90% 60% at 100% 0, rgb(var(--g2) / .34), transparent 70%), radial-gradient(80% 60% at 0 100%, rgb(var(--g1) / .26), transparent 70%); }
 .bill h2 { font-size: 1.875rem; }
@@ -633,6 +635,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--blue); outl
   .jump::-webkit-scrollbar { display: none; }
   .jump a { white-space: nowrap; }
   .pl label { column-gap: 14px; }
+  .pl-x { margin-left: 42px; }
   .pl-n, .pl-p { font-size: 1.1875rem; }
   .pl-d { grid-column: 2 / -1; }
   .pl-u { grid-column: 2 / -1; text-align: left; }

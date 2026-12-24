@@ -510,6 +510,7 @@
       "days": 7,
       "orderBy": "2027-01-24",
       "until": "2027-03-10",
+      "example": "/demo/lamma",
       "fr": {
         "name": "Pack Ramadan",
         "short": "Menu iftar imprimable, page en ligne avec QR code et 8 posts.",

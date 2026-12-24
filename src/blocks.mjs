@@ -113,6 +113,7 @@ export const ramadan = (l, link = true) => {
     <p>${fr ? 'Un menu iftar prêt à imprimer, une page en ligne avec son QR code et un bouton de réservation, et 8 posts pour tout le mois.' : 'An iftar menu ready to print, an online page with its QR code and a booking button, and 8 posts for the whole month.'}</p>
     <p class="iftar-p"><b>${time(r, l)}</b><span>${fr ? 'pour tout recevoir, si vous commandez avant le 24 janvier' : 'to receive it all, if you order before 24 January'}</span></p>
     <div class="acts">${waButton(fr ? 'Demander le prix' : 'Ask for the price', fr ? 'Bonjour HC Agency, je voudrais le prix du Pack Ramadan. Mon restaurant : ' : 'Hello HC Agency, I’d like the price of the Ramadan pack. My restaurant is: ')}${link ? `<a class="btn ghost" href="${routes.food[l]}">${fr ? 'Voir la page restaurants' : 'See the restaurants page'}</a>` : ''}</div>
+    <a class="more" href="${r.example}">${fr ? 'Voir un exemple' : 'See an example, in French'}</a>
   </div></div>
 </div></section>`;
 };
