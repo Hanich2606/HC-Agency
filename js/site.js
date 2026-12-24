@@ -16,16 +16,27 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // Phone menu.
-  const burger = $('.burger'), nav = $('.nav');
+  // Phone menu: the bar opens, its glass runs down to the end of the sheet. The page
+  // waits behind it: no scrolling, no focus, and the live metal rests (js/metal.js).
+  const burger = $('.burger'), sheet = $('.sheet'), list = $('.sheet nav'), pane = $('.bar'), page = document.body;
+  const hold = e => { if (e.cancelable && !(e.touches?.length > 1) && !(list.contains(e.target) && list.scrollHeight > list.clientHeight + 1)) e.preventDefault(); };
   const setNav = open => {
-    nav.classList.toggle('open', open);
-    document.body.classList.toggle('nav-open', open);
+    if (open) pane.classList.remove('bent'); else setTimeout(() => { if (!isOpen() && pane.dataset.map) pane.classList.add('bent'); }, 380);   // the bent edge is made for the closed bar
+    page.classList.toggle('nav-open', open);
     burger.setAttribute('aria-expanded', open);
-    burger.textContent = open ? burger.dataset.close : burger.dataset.open;
+    burger.firstElementChild.textContent = burger.firstElementChild.dataset[open ? 'close' : 'open'];
+    $$('main, .foot, aside').forEach(el => { el.inert = open; });
+    for (const type of ['touchmove', 'wheel']) document[open ? 'addEventListener' : 'removeEventListener'](type, hold, { passive: false });
   };
-  burger?.addEventListener('click', () => setNav(!nav.classList.contains('open')));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && nav?.classList.contains('open')) { setNav(false); burger.focus(); } });
+  const isOpen = () => page.classList.contains('nav-open');
+  if (burger) {
+    new ResizeObserver(() => pane.style.setProperty('--sheet', sheet.offsetHeight + 'px')).observe(sheet);
+    burger.addEventListener('click', () => setNav(!isOpen()));
+    $('.top').addEventListener('click', e => { if (isOpen() && !e.target.closest('.bar')) setNav(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { setNav(false); burger.focus(); } });
+    addEventListener('pageshow', e => { if (e.persisted && isOpen()) setNav(false); });
+    matchMedia('(min-width: 1221px)').addEventListener('change', () => { if (isOpen()) setNav(false); });
+  }
 
   // Liquid glass: bend what lies behind the edge of a pane, as thick glass does.
   // The bend is a picture: red and green say how far each point looks inwards.
@@ -50,7 +61,7 @@
     if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.id = 'lenses'; svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0'; document.body.append(svg); }
     $('#' + id)?.remove();
     svg.insertAdjacentHTML('beforeend', `<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${Math.round(rim * 2.1)}" xChannelSelector="R" yChannelSelector="G"/></filter>`);
-    el.style.setProperty('--lens', `url(#${id})`); el.classList.add('bent');
+    el.style.setProperty('--lens', `url(#${id})`); el.dataset.map = '1'; if (!el.closest('.nav-open .bar')) el.classList.add('bent');
   };
   if (navigator.userAgentData?.brands.some(b => b.brand === 'Chromium') && !matchMedia('(prefers-reduced-transparency: reduce)').matches) {
     const seen = new ResizeObserver(list => list.forEach(({ target }) => bend(target, target.dataset.lens)));

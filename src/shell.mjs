@@ -24,7 +24,7 @@ const T = {
     skip: 'Aller au contenu', menu: 'Menu', close: 'Fermer', home: 'HC Agency, accueil', nav: 'Menu principal', start: 'Accueil',
     links: [['branding', 'Branding'], ['sites', 'Sites web'], ['marketing', 'Marketing digital'], ['work', 'Réalisations'], ['about', 'À propos'], ['contact', 'Contact']],
     more: [['food', 'Restaurants et cafés'], ['tips', 'Conseils']],
-    other: 'English', wa: 'WhatsApp', write: 'Écrire sur WhatsApp', hello: 'Bonjour HC Agency, je vous écris depuis votre site.',
+    short: 'Marketing', other: 'English', wa: 'WhatsApp', write: 'Écrire sur WhatsApp', hello: 'Bonjour HC Agency, je vous écris depuis votre site.',
     foot: 'Branding, sites web et marketing digital pour les commerces et les marques en Tunisie.',
     svc: 'Services', pages: 'Le studio', talk: 'Nous écrire', legal: [['legal', 'Mentions légales'], ['terms', 'Conditions']], contact: 'Contact', city: 'Tunis, Tunisie', hours: 'Réponse sous 24 h, du lundi au samedi.'
   },
@@ -32,7 +32,7 @@ const T = {
     skip: 'Skip to content', menu: 'Menu', close: 'Close', home: 'HC Agency, home', nav: 'Main menu', start: 'Home',
     links: [['branding', 'Branding'], ['sites', 'Websites'], ['marketing', 'Digital marketing'], ['work', 'Work'], ['about', 'About'], ['contact', 'Contact']],
     more: [['food', 'Restaurants and cafés']],
-    other: 'Français', wa: 'WhatsApp', write: 'Write on WhatsApp', hello: 'Hello HC Agency, I’m writing from your website.',
+    short: 'Marketing', other: 'Français', wa: 'WhatsApp', write: 'Write on WhatsApp', hello: 'Hello HC Agency, I’m writing from your website.',
     foot: 'Branding, websites and digital marketing for shops and brands in Tunisia.',
     svc: 'Services', pages: 'The studio', talk: 'Write to us', legal: [['legal', 'Legal notice'], ['terms', 'Terms']], contact: 'Contact', city: 'Tunis, Tunisia', hours: 'A reply within 24 hours, Monday to Saturday.'
   }
@@ -49,6 +49,7 @@ export const shell = ({ l, key, path, alt, title, desc, body, pieces = false, og
   const fr = l === 'fr' ? url : SITE.url + (other === '/' ? '' : other), en = l === 'en' ? url : SITE.url + other;
   const hi = hello ?? t.hello;
   const image = SITE.url + (og ?? `/img/og/${CARDS.includes(key) ? key : 'home'}-${l}.jpg`);
+  const item = ([k, n], pic = '') => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${pic}<span>${n}</span></a></li>`;
   const form = body.match(/data-form="(\d)"/)?.[1];   // the first shape the metal takes, on pages that show it
   const html = `<!doctype html>
 <html lang="${l}">
@@ -87,12 +88,19 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="can
 <header class="top">
   <div class="bar glass lens">
     <a class="top-logo" href="${routes.home[l]}"><img src="/img/logo-white.svg" alt="${t.home}" width="96" height="32"></a>
-    <button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-open="${t.menu}" data-close="${t.close}">${t.menu}</button>
-    <nav class="nav" id="nav" aria-label="${t.nav}">
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span data-open="${t.menu}" data-close="${t.close}">${t.menu}</span><i></i></button>
+    <nav class="nav" aria-label="${t.nav}">
       <ul>${[['home', t.start], ...t.links].map(([k, n]) => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${n}</a></li>`).join('')}</ul>
-      <ul class="nav-more">${t.more.map(([k, n]) => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${n}</a></li>`).join('')}<li><a href="${other}" hreflang="${o}" lang="${o}">${t.other}</a></li></ul>
     </nav>
     <div class="bar-end"><a class="lang" href="${other}" hreflang="${o}" lang="${o}" title="${t.other}">${o.toUpperCase()}</a>${waButton(t.wa, hi, 'btn sm top-wa')}</div>
+    <div class="sheet" id="menu">
+      <nav aria-label="${t.nav}">
+        <ul class="sheet-jobs">${t.links.slice(0, 3).map(([k, n], i) => item([k, k === 'marketing' ? t.short : n], `<img src="/img/metal/menu-${i + 1}.webp" alt="" width="144" height="144" loading="lazy" decoding="async">`)).join('')}</ul>
+        <ul class="sheet-pages">${[['home', t.start], ...t.links.slice(3)].map(p => item(p)).join('')}</ul>
+        <ul class="sheet-more">${t.more.map(p => item(p)).join('')}</ul>
+      </nav>
+      <div class="sheet-end">${waButton(t.write, hi, 'btn')}<a class="sheet-lang" href="${other}" hreflang="${o}" lang="${o}" title="${t.other}">${o.toUpperCase()}</a></div>
+    </div>
   </div>
 </header>
 <main id="contenu" tabindex="-1">

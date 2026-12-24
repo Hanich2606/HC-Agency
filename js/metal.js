@@ -11,6 +11,7 @@
   const small = Math.min(screen.width, screen.height) < 700;
 
   // ---------- Motion ----------
+  const covered = () => document.body.classList.contains('nav-open');   // the phone menu is open: the metal rests behind its glass
   const seed = Math.random() * 900, rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
   // A smooth line through random points, between -1 and 1. Each track is another line.
@@ -510,6 +511,7 @@ void main(){
         raf = requestAnimationFrame(frame);
         const raw = time - before; before = time;
         if (stale) { resize(); stale = false; }          // here, because a new size clears the canvas
+        if (shown && covered()) { beat.rest(); return; }
         if (shown && !where().seen) { away = true; lastY = scrollY; beat.rest(); return; }
         move(Math.min(.05, raw / 1000 || .016)); paint();
         if (!shown) { shown = true; box.append(canvas); requestAnimationFrame(() => box.classList.add('live')); try { sessionStorage.setItem('seen', 1); } catch {} }
@@ -585,6 +587,7 @@ void main(){
         raf = requestAnimationFrame(frame);
         const raw = now - before, dt = Math.min(.05, raw / 1000 || .016); before = now; t += dt;
         if (stale) { resize(); stale = false; }
+        if (shown && covered()) { beat.rest(); return; }
         const box = canvas.getBoundingClientRect();
         mx += ((mouse.on ? (mouse.x - box.left) / box.width * 2 - 1 : 0) - mx) * near(dt, 4); my += ((mouse.on ? 1 - (mouse.y - box.top) / box.height * 2 : 0) - my) * near(dt, 4);
         all.forEach((d, i) => {
