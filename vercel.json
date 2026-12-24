@@ -4,8 +4,10 @@
   "redirects": [
     { "source": "/portfolio", "destination": "/realisations", "permanent": true },
     { "source": "/portfolio/:slug", "destination": "/realisations/:slug", "permanent": true },
-    { "source": "/services", "destination": "/#svc-h", "permanent": true },
-    { "source": "/pricing", "destination": "/tarifs", "permanent": true },
+    { "source": "/services", "destination": "/#s-branding", "permanent": true },
+    { "source": "/pricing", "destination": "/contact", "permanent": false },
+    { "source": "/tarifs", "destination": "/contact", "permanent": false },
+    { "source": "/en/pricing", "destination": "/en/contact", "permanent": false },
     { "source": "/about", "destination": "/a-propos", "permanent": true },
     { "source": "/blog", "destination": "/conseils", "permanent": true },
     { "source": "/blog/:path*", "destination": "/conseils", "permanent": true },

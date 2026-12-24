@@ -1,13 +1,21 @@
 // Sections shared by several pages: services, price list, projects, Ramadan,
 // launch places, steps, questions.
-import { offer, money, perMonth, waButton, img, wa } from './lib.mjs';
+import { offer, money, waButton, img, wa, esc } from './lib.mjs';
 import { routes } from './shell.mjs';
 
-export const priceOf = (x, l) => x.monthly && x.price === undefined ? perMonth(x.launch, l) : money(x.launch ?? x.price, l);
+// The public pages show how long a service takes, never what it costs. Amounts
+// are on the private price list only (src/pages/pricing.mjs).
+export const time = (x, l) => x.monthly ? (l === 'fr' ? 'Chaque mois' : 'Every month') : `${x.days} ${l === 'fr' ? 'jours' : 'days'}`;
+
+// WhatsApp message that asks for the price of one service.
+export const askPrice = (x, l) => l === 'fr' ? `Bonjour HC Agency, je voudrais le prix de : ${x.fr.name}. Mon commerce : ` : `Hello HC Agency, I’d like the price of: ${x.en.name}. My business is: `;
+const askAll = l => esc(wa(l === 'fr' ? 'Bonjour HC Agency, je voudrais recevoir vos tarifs. Mon commerce : ' : 'Hello HC Agency, please send me your price list. My business is: '));
+const allPrices = l => `<a class="more" href="${askAll(l)}" target="_blank" rel="noopener">${l === 'fr' ? 'Recevoir tous les tarifs sur WhatsApp' : 'Get the full price list on WhatsApp'}</a>`;
 export const find = id => [...offer.brand, ...offer.sites, ...offer.marketing, ...offer.packs, ...offer.care].find(x => x.id === id);
 
 // The three services, one screen each. The metal behind them melts from one
-// shape to the next: a registered mark, a pointer, a heart.
+// shape to the next and changes side: a registered mark on the left, a pointer
+// on the right, a heart on the left.
 const SERVICES = {
   fr: [
     ['branding', 'Branding', 'Un logo, des couleurs et des imprimés que l’on reconnaît.', ['logo', 'identite', 'menu', 'emballage'], 'Voir le branding'],
@@ -21,45 +29,45 @@ const SERVICES = {
   ]
 };
 
-export const services = l => SERVICES[l].map(([k, h, p, ids, more], i) => `<section class="step" data-form="${i + 1}" aria-labelledby="s-${k}"><div class="wrap"><div class="step-t">
+export const services = l => SERVICES[l].map(([k, h, p, ids, more], i) => `<section class="step" data-form="${i + 1}"${i % 2 ? '' : ' data-side="left"'} aria-labelledby="s-${k}"><div class="wrap"><div class="step-t">
   <h2 id="s-${k}"><a href="${routes[k][l]}">${h}</a></h2><p>${p}</p>
-  <ul class="rows glass lens">${ids.map(id => { const x = find(id); return `<li><a href="${routes[k][l]}#${id}"><span>${x[l].name}</span><b>${priceOf(x, l)}</b></a></li>`; }).join('')}</ul>
+  <ul class="rows glass lens">${ids.map(id => { const x = find(id); return `<li><a href="${routes[k][l]}#${id}"><span>${x[l].name}</span><b>${time(x, l)}</b></a></li>`; }).join('')}</ul>
   <a class="more" href="${routes[k][l]}">${more}</a>
 </div></div></section>`).join('\n');
 
 // Three ways to start, on one slab of glass.
 export const startWith = l => {
   const fr = l === 'fr', T = fr
-    ? { h: 'Trois façons de commencer.', p: 'Prix fixes, en dinars, écrits dans le devis avant de commencer. Ce sont les prix de lancement, pour nos cinq premiers clients.', all: 'Voir tous les prix, les options et l’entretien', for: 'Vous voulez un signe à vous, d’abord.', days: n => `Livré en ${n} jours`, sep: v => `Au lieu de ${v} séparément`, order: 'Commander', msg: n => `Bonjour HC Agency, je voudrais : ${n}. Mon commerce : ` }
-    : { h: 'Three ways to start.', p: 'Fixed prices in Tunisian dinars, written in the quote before we start. These are launch prices, for our first five clients.', all: 'See every price, the options and care plans', for: 'You want a sign of your own, first.', days: n => `Delivered in ${n} days`, sep: v => `Instead of ${v} separately`, order: 'Order', msg: n => `Hello HC Agency, I’d like: ${n}. My business is: ` };
-  const col = (id, cls, f, note) => { const x = find(id); return `<article class="${cls}"><h3>${x[l].name}</h3><p class="for">${f ?? x[l].for}</p><p class="price">${money(x.launch, l)}${x.monthly ? `<span>${fr ? 'par mois' : 'a month'}</span>` : ''}<small>${note(x)}</small></p><ul class="ticks">${x[l].items.map(i => `<li>${i}</li>`).join('')}</ul>${waButton(T.order, T.msg(x[l].name), cls === 'plate' ? 'btn' : 'btn ghost')}</article>`; };
+    ? { h: 'Trois façons de commencer.', p: 'Le prix est fixe, et vous le lisez sur un devis d’une page avant de commencer. Écrivez-nous : vous recevez nos tarifs sous 24 h.', for: 'Vous voulez un signe à vous, d’abord.', days: 'pour recevoir tous les fichiers', all: 'moins cher que les quatre services séparés', month: 'moins cher que les trois services séparés', ask: 'Demander le prix' }
+    : { h: 'Three ways to start.', p: 'The price is fixed, and you read it on a one-page quote before we start. Write to us and you get our price list within 24 hours.', for: 'You want a sign of your own, first.', days: 'to receive every file', all: 'cheaper than the four services on their own', month: 'cheaper than the three services on their own', ask: 'Ask for the price' };
+  const col = (id, cls, f, note) => { const x = find(id); return `<article class="${cls}"><h3>${x[l].name}</h3><p class="for">${f ?? x[l].for}</p><p class="price">${time(x, l)}<small>${note}</small></p><ul class="ticks">${x[l].items.map(i => `<li>${i}</li>`).join('')}</ul>${waButton(T.ask, askPrice(x, l), cls === 'plate' ? 'btn' : 'btn ghost')}</article>`; };
   return `<section class="sec" aria-labelledby="start-h"><div class="wrap">
   <div class="head lit"><h2 id="start-h">${T.h}</h2><p>${T.p}</p></div>
-  <div class="over-light"><div class="slab glass lens">${col('logo', '', T.for, x => T.days(x.days))}${col('ouverture', 'plate', null, x => T.sep(money(x.separate, l)))}${col('marketing', '', null, x => T.sep(money(x.separate, l)))}</div></div>
-  <p class="after"><a class="more" href="${routes.pricing[l]}">${T.all}</a></p>
+  <div class="over-light"><div class="slab glass lens">${col('logo', '', T.for, T.days)}${col('ouverture', 'plate', null, T.all)}${col('marketing', '', null, T.month)}</div></div>
+  <p class="after">${allPrices(l)}</p>
 </div></section>`;
 };
 
-export const packs = (l, ids = ['ouverture', 'marketing']) => {
-  const fr = l === 'fr', p = routes.pricing[l];
-  return `<div class="sets">${ids.map(id => { const x = find(id); return `<a class="set" id="${id}" href="${p}#${id}"${x.until ? ` data-until="${x.until}"` : ''}><strong>${x[l].name}</strong><b>${priceOf(x, l)}</b><span>${x[l].for} ${x[l].short}</span><small>${x.separate ? (fr ? `Au lieu de ${money(x.separate, l)} séparément` : `Instead of ${money(x.separate, l)} separately`) : (fr ? 'À commander avant le 24 janvier' : 'Order before 24 January')}</small></a>`; }).join('')}</div>`;
+const packs = (l, ids) => {
+  const fr = l === 'fr';
+  return `<div class="sets">${ids.map(id => { const x = find(id); return `<a class="set" id="${id}" href="${esc(wa(askPrice(x, l)))}" target="_blank" rel="noopener"${x.until ? ` data-until="${x.until}"` : ''}><strong>${x[l].name}</strong><b>${time(x, l)}</b><span>${x[l].for} ${x[l].short}</span><small>${x.orderBy ? (fr ? 'Demander le prix, avant le 24 janvier' : 'Ask for the price, before 24 January') : (fr ? 'Demander le prix' : 'Ask for the price')}</small></a>`; }).join('')}</div>`;
 };
 
-// The prices that matter to a restaurant, on one sheet of glass.
-const dish = (x, l, href) => `<li><a class="dish" href="${href}"><span class="dish-n">${x[l].name}</span><span class="dish-p">${priceOf(x, l)}</span><span class="dish-d">${x[l].short}</span></a></li>`;
+// What a restaurant can order, on one sheet of glass.
+const dish = (x, l, href) => `<li><a class="dish" href="${href}"><span class="dish-n">${x[l].name}</span><span class="dish-p">${time(x, l)}</span><span class="dish-d">${x[l].short}</span></a></li>`;
 const group = (h, items, l, href) => `<div class="carte-g"><h3>${h}</h3><ul>${items.map(x => dish(x, l, href(x))).join('')}</ul></div>`;
 
 export const carte = l => {
   const fr = l === 'fr', to = k => x => `${routes[k][l]}#${x.id}`;
   return `<section class="sec" aria-labelledby="carte-h">
   <div class="wrap over-light"><div class="carte glass lens">
-    <div class="carte-top"><h2 id="carte-h">${fr ? 'Notre carte' : 'Our menu'}</h2><p>${fr ? 'Prix fixes, en dinars, écrits dans le devis avant de commencer. Ce sont les prix de lancement, pour nos cinq premiers clients.' : 'Fixed prices in Tunisian dinars, written in the quote before we start. These are launch prices, for our first five clients.'}</p></div>
+    <div class="carte-top"><h2 id="carte-h">${fr ? 'Notre carte' : 'Our menu'}</h2><p>${fr ? 'Avec le temps qu’il faut pour chaque service. Dites-nous ce qui vous tente : vous recevez les tarifs sous 24 h, puis un devis d’une page.' : 'With the time each service takes. Tell us what you fancy: you get the price list within 24 hours, then a one-page quote.'}</p></div>
     <div class="carte-cols">
-      <div>${group(fr ? 'Pour commencer' : 'To start', [find('menu'), find('google'), find('kit')], l, x => to(x.id === 'menu' ? 'branding' : 'marketing')(x))}${group(fr ? 'Chaque mois' : 'Every month', [find('posts8'), find('campagne'), find('suivi')], l, to('marketing'))}</div>
+      <div>${group(fr ? 'Pour commencer' : 'To start', [find('menu'), find('google'), find('kit')], l, x => to(x.id === 'menu' ? 'branding' : 'marketing')(x))}${group(fr ? 'Pour être vu' : 'To be seen', [find('posts8'), find('campagne'), find('suivi')], l, to('marketing'))}</div>
       <div>${group(fr ? 'La marque' : 'The brand', [find('logo'), find('identite')], l, to('branding'))}${group(fr ? 'Le site' : 'The website', offer.sites, l, to('sites'))}</div>
     </div>
     ${packs(l, ['ouverture', 'ramadan'])}
-    <p class="carte-end"><a class="more" href="${routes.pricing[l]}">${fr ? 'Voir tous les prix, les options et l’entretien' : 'See every price, the options and care plans'}</a></p>
+    <p class="carte-end">${allPrices(l)}</p>
   </div></div>
 </section>`;
 };
@@ -102,22 +110,22 @@ export const ramadan = (l, link = true) => {
   <picture><source media="(max-width: 760px)" srcset="/img/tables/iftar-m.webp"><img src="/img/tables/iftar.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async"></picture>
   <div class="iftar-in"><div class="iftar-t glass lens">
     <h2 id="iftar-h">${fr ? 'Restaurants et cafés : Ramadan commence vers le 8 février.' : 'Restaurants and cafés: Ramadan starts around 8 February.'}</h2>
-    <p>${fr ? 'Un menu iftar prêt à imprimer, une page en ligne avec son QR code et un bouton de réservation, et 8 posts pour tout le mois. Livré en 7 jours.' : 'An iftar menu ready to print, an online page with its QR code and a booking button, and 8 posts for the whole month. Delivered in 7 days.'}</p>
-    <p class="iftar-p"><b>${money(r.launch, l)}</b><span>${fr ? 'À commander avant le 24 janvier' : 'Order before 24 January'}</span></p>
-    <div class="acts">${waButton(fr ? 'Commander le Pack Ramadan' : 'Order the Ramadan pack', fr ? 'Bonjour HC Agency, je veux le Pack Ramadan pour mon restaurant : ' : 'Hello HC Agency, I’d like the Ramadan pack for my restaurant: ')}${link ? `<a class="btn ghost" href="${routes.food[l]}">${fr ? 'Voir la page restaurants' : 'See the restaurants page'}</a>` : ''}</div>
+    <p>${fr ? 'Un menu iftar prêt à imprimer, une page en ligne avec son QR code et un bouton de réservation, et 8 posts pour tout le mois.' : 'An iftar menu ready to print, an online page with its QR code and a booking button, and 8 posts for the whole month.'}</p>
+    <p class="iftar-p"><b>${time(r, l)}</b><span>${fr ? 'pour tout recevoir, si vous commandez avant le 24 janvier' : 'to receive it all, if you order before 24 January'}</span></p>
+    <div class="acts">${waButton(fr ? 'Demander le prix' : 'Ask for the price', fr ? 'Bonjour HC Agency, je voudrais le prix du Pack Ramadan. Mon restaurant : ' : 'Hello HC Agency, I’d like the price of the Ramadan pack. My restaurant is: ')}${link ? `<a class="btn ghost" href="${routes.food[l]}">${fr ? 'Voir la page restaurants' : 'See the restaurants page'}</a>` : ''}</div>
   </div></div>
 </div></section>`;
 };
 
 // Five launch places. Raise offer.launchTaken by one each time a client signs.
-export const places = l => {
+export const places = (l, amounts = false) => {
   const fr = l === 'fr', taken = offer.launchTaken ?? 0, pro = find('professionnel'), n = offer.launchPlaces;
   const seat = i => `<li${i < taken ? ' class="taken"' : ''}><img src="/img/metal/drop-${i + 1}.webp" alt="" width="380" height="380" loading="lazy" decoding="async"><span>${i < taken ? (fr ? 'Prise' : 'Taken') : (fr ? 'Libre' : 'Free')}</span></li>`;
   return `<section class="sec places" aria-labelledby="places-h">
   <div class="wrap">
     <div class="places-t lit"><h2 id="places-h">${fr ? 'Cinq places au prix de lancement.' : 'Five places at the launch price.'}</h2>
-    <p>${fr ? `HC Agency démarre et cherche ses cinq premiers clients. Vous payez moins : le site ${pro.fr.name} passe de ${money(pro.then, l)} à ${money(pro.launch, l)}. En échange, vous laissez un avis honnête et vous nous autorisez à montrer le travail.` : `HC Agency is new and looking for its first five clients. You pay less: the ${pro.en.name} site goes from ${money(pro.then, l)} to ${money(pro.launch, l)}. In return, you leave an honest review and let us show the work.`}</p></div>
-    <ul class="seats">${Array.from({ length: n }, (_, i) => seat(i)).join('')}</ul>
+    <p>${fr ? `HC Agency démarre et cherche ses cinq premiers clients. Vous payez environ un tiers de moins${amounts ? ` : le site ${pro.fr.name} passe de ${money(pro.then, l)} à ${money(pro.launch, l)}` : ''}. En échange, vous laissez un avis honnête et vous nous autorisez à montrer le travail.` : `HC Agency is new and looking for its first five clients. You pay about a third less${amounts ? `: the ${pro.en.name} site goes from ${money(pro.then, l)} to ${money(pro.launch, l)}` : ''}. In return, you leave an honest review and let us show the work.`}</p></div>
+    <div class="drops"><ul class="seats">${Array.from({ length: n }, (_, i) => seat(i)).join('')}</ul></div>
     ${waButton(fr ? 'Prendre une place' : 'Take a place', fr ? 'Bonjour HC Agency, je voudrais une place au prix de lancement. Mon commerce : ' : 'Hello HC Agency, I’d like a launch place. My business is: ')}
   </div>
 </section>`;
@@ -148,19 +156,21 @@ export const steps = (l, title) => {
 
 export const FAQ = {
   fr: [
-    ['Avec quels commerces travaillez-vous ?', 'Tous ceux qui ont des clients à accueillir : restaurants, cafés, salons, boutiques, maisons d’hôtes, marques de produits. Nous commençons par les restaurants et les cafés, avec une page et des prix faits pour eux.'],
-    ['Faut-il tout prendre en même temps ?', 'Non. Commencez par ce qui presse : un logo, un menu, une fiche Google. Chaque prix est séparé, et le reste peut attendre.'],
-    ['Y a-t-il des frais après la livraison d’un site ?', 'L’hébergement et le nom de domaine sont compris dans l’Entretien : 50 DT par mois ou 500 DT par an, sans engagement. Les trois premiers mois sont offerts avec Professionnel et Premium. Vous pouvez aussi héberger le site vous-même, nous vous remettons les fichiers.'],
-    ['Je n’ai pas de bonnes photos.', 'Des photos prises au téléphone, près d’une fenêtre, suffisent souvent. Nous vous expliquons comment faire. Sinon, une visite photo d’une heure coûte 120 DT, avec 15 photos retouchées.'],
+    ['Avec quels commerces travaillez-vous ?', 'Tous ceux qui ont des clients à accueillir : restaurants, cafés, salons, boutiques, maisons d’hôtes, marques de produits. Nous commençons par les restaurants et les cafés, avec une page faite pour eux.'],
+    ['Combien ça coûte ?', 'Chaque service a un prix fixe. Écrivez-nous le nom de votre commerce : vous recevez la liste complète des tarifs sous 24 h, puis un devis d’une page si vous voulez avancer. Rien n’est commandé avant votre signature.'],
+    ['Faut-il tout prendre en même temps ?', 'Non. Commencez par ce qui presse : un logo, un menu, une fiche Google. Chaque service se prend seul, et le reste peut attendre.'],
+    ['Y a-t-il des frais après la livraison d’un site ?', 'L’hébergement et le nom de domaine sont compris dans l’Entretien, au mois ou à l’année, sans engagement. Les trois premiers mois sont offerts avec Professionnel et Premium. Vous pouvez aussi héberger le site vous-même, nous vous remettons les fichiers.'],
+    ['Je n’ai pas de bonnes photos.', 'Des photos prises au téléphone, près d’une fenêtre, suffisent souvent. Nous vous expliquons comment faire. Sinon, nous venons les faire : une heure sur place, 15 photos retouchées.'],
     ['Répondez-vous aux messages de mes clients ?', 'Non, vous les connaissez mieux que nous. Nous préparons les posts, les publicités et la fiche Google. Les conversations restent chez vous.'],
     ['Le site et le logo sont à moi ?', 'Oui, une fois le paiement complet. Vous recevez les fichiers, et le nom de domaine est à vous.'],
     ['Travaillez-vous en dehors de Tunis ?', 'Oui. À Tunis et en banlieue, nous pouvons passer vous voir. Pour le reste du pays, tout se fait par WhatsApp.']
   ],
   en: [
-    ['Which businesses do you work with?', 'Any business that welcomes customers: restaurants, cafés, salons, shops, guest houses, product brands. We’re starting with restaurants and cafés, with a page and prices made for them.'],
-    ['Do I have to take everything at once?', 'No. Start with what’s urgent: a logo, a menu, a Google profile. Every price stands alone, and the rest can wait.'],
-    ['Are there costs after a site is delivered?', 'Hosting and the domain name are included in Care: 50 DT a month or 500 DT a year, cancel any time. The first three months are included with Professional and Premium. You can also host the site yourself, and we hand over the files.'],
-    ['I don’t have good photos.', 'Phone photos taken near a window are often enough, and we show you how. Otherwise a one-hour photo visit costs 120 DT, with 15 edited photos.'],
+    ['Which businesses do you work with?', 'Any business that welcomes customers: restaurants, cafés, salons, shops, guest houses, product brands. We’re starting with restaurants and cafés, with a page made for them.'],
+    ['How much does it cost?', 'Every service has a fixed price. Send us your business name: you get the full price list within 24 hours, then a one-page quote if you want to go ahead. Nothing is ordered until you sign.'],
+    ['Do I have to take everything at once?', 'No. Start with what’s urgent: a logo, a menu, a Google profile. Each service stands on its own, and the rest can wait.'],
+    ['Are there costs after a site is delivered?', 'Hosting and the domain name are included in Care, by the month or by the year, cancel any time. The first three months are included with Professional and Premium. You can also host the site yourself, and we hand over the files.'],
+    ['I don’t have good photos.', 'Phone photos taken near a window are often enough, and we show you how. Otherwise we come and take them: one hour on site, 15 edited photos.'],
     ['Do you answer my customers’ messages?', 'No, you know them better than we do. We prepare the posts, the ads and the Google profile. Conversations stay with you.'],
     ['Do I own the site and the logo?', 'Yes, once fully paid. You receive the files, and the domain name is yours.'],
     ['Do you work outside Tunis?', 'Yes. In Tunis and its suburbs we can come and see you. For the rest of the country, everything happens on WhatsApp.']
@@ -173,9 +183,9 @@ export const faq = (l, items = FAQ[l], ask = true) => {
     <div class="faq-l"><h2 class="lit" id="faq-h">${fr ? 'Vos questions.' : 'Your questions.'}</h2>${ask ? `
       <form class="ask" data-l="${l}" data-wa="${wa('')}">
         <label for="ask-q">${fr ? 'Une autre question ? Notre assistant répond tout de suite.' : 'Another question? Our assistant answers right away.'}</label>
-        <div><input id="ask-q" name="q" type="text" maxlength="400" required placeholder="${fr ? 'Ex. Combien pour un logo et un site ?' : 'E.g. How much for a logo and a site?'}"><button class="btn" type="submit">${fr ? 'Demander' : 'Ask'}</button></div>
+        <div><input id="ask-q" name="q" type="text" maxlength="400" required placeholder="${fr ? 'Ex. Que contient le kit Instagram ?' : 'E.g. What’s in the Instagram kit?'}"><button class="btn" type="submit">${fr ? 'Demander' : 'Ask'}</button></div>
         <div class="ask-log" role="log" aria-live="polite" hidden></div>
-        <small>${fr ? 'Réponses écrites par une IA à partir de nos prix. Pour être sûr, écrivez-nous.' : 'Answers are written by an AI from our price list. To be sure, write to us.'}</small>
+        <small>${fr ? 'Réponses écrites par une IA à partir de nos services. Pour un prix ou une date, écrivez-nous.' : 'Answers are written by an AI from our services. For a price or a date, write to us.'}</small>
       </form>` : ''}</div>
     <div class="faq-r">${items.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
   </div></section>`;

@@ -55,7 +55,7 @@ const C = {
     h1: 'Racontez-nous votre commerce.', lead: 'Trois lignes suffisent : le nom, le quartier et ce qui vous manque. Réponse sous 24 h, du lundi au samedi.',
     waH: 'Le plus rapide', waB: 'Écrire sur WhatsApp', msg: 'Bonjour HC Agency, mon commerce : ', mailH: 'Par email', whereH: 'Où nous sommes', where: 'Tunis, Tunisie. Nous venons vous voir à Tunis et en banlieue. Ailleurs, tout se fait à distance.',
     formH: 'Ou par ce formulaire', f: { nom: 'Votre nom', commerce: 'Nom du commerce', contact: 'Téléphone ou email', besoin: 'Ce qu’il vous faut', message: 'Votre message' }, opt: 'facultatif',
-    needs: ['Logo ou identité', 'Menu ou imprimé', 'Site web', 'Posts ou publicité', 'Fiche Google', 'Je ne sais pas encore'],
+    needs: ['Logo ou identité', 'Menu ou imprimé', 'Site web', 'Posts ou publicité', 'Fiche Google', 'La liste des tarifs', 'Je ne sais pas encore'],
     send: 'Envoyer ma demande', ok: 'C’est envoyé. Vous aurez une réponse sous 24 h, du lundi au samedi.', no: 'L’envoi n’a pas marché. Écrivez-nous sur WhatsApp au +216 50 375 715 ou à contact@hcagency.tn.',
     priv: 'Vos informations servent à vous répondre, et à rien d’autre.', privL: 'En savoir plus', subject: 'Nouvelle demande depuis hcagency.tn'
   },
@@ -64,7 +64,7 @@ const C = {
     h1: 'Tell us about your business.', lead: 'Three lines are enough: the name, the area and what’s missing. A reply within 24 hours, Monday to Saturday.',
     waH: 'The fastest way', waB: 'Write on WhatsApp', msg: 'Hello HC Agency, my business is: ', mailH: 'By email', whereH: 'Where we are', where: 'Tunis, Tunisia. We come and see you in Tunis and its suburbs. Elsewhere, everything happens remotely.',
     formH: 'Or with this form', f: { nom: 'Your name', commerce: 'Business name', contact: 'Phone or email', besoin: 'What you need', message: 'Your message' }, opt: 'optional',
-    needs: ['Logo or identity', 'Menu or printed piece', 'Website', 'Posts or ads', 'Google profile', 'I don’t know yet'],
+    needs: ['Logo or identity', 'Menu or printed piece', 'Website', 'Posts or ads', 'Google profile', 'The price list', 'I don’t know yet'],
     send: 'Send my request', ok: 'Sent. You’ll have a reply within 24 hours, Monday to Saturday.', no: 'It didn’t go through. Write to us on WhatsApp at +216 50 375 715 or at contact@hcagency.tn.',
     priv: 'We use your details to answer you, and for nothing else.', privL: 'Find out more', subject: 'New request from hcagency.tn (English)'
   }
@@ -174,5 +174,5 @@ export const terms = paper('terms', R);
 
 export const notFound = () => shell({ l: 'fr', key: 'home', path: '/404', title: 'Page introuvable | HC Agency', desc: 'Cette page n’existe plus.', noindex: true, body: `<div class="wrap paper"><h1>Cette page n’existe plus.</h1>
 <p class="lead">Le site a changé, et l’adresse avec. Ce que vous cherchez est sans doute ici :</p>
-<ul class="lost">${[['pricing', 'Les tarifs'], ['work', 'Les réalisations'], ['branding', 'Le branding'], ['sites', 'Les sites web'], ['marketing', 'Le marketing digital'], ['contact', 'Nous écrire']].map(([k, n]) => `<li><a href="${routes[k].fr}">${n}</a></li>`).join('')}</ul>
+<ul class="lost">${[['work', 'Les réalisations'], ['branding', 'Le branding'], ['sites', 'Les sites web'], ['marketing', 'Le marketing digital'], ['contact', 'Nous écrire']].map(([k, n]) => `<li><a href="${routes[k].fr}">${n}</a></li>`).join('')}</ul>
 <p lang="en">This page no longer exists. <a class="more" href="/en">Go to the English home page</a></p></div>` });

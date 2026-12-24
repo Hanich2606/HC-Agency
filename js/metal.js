@@ -1,13 +1,18 @@
-// The liquid metal behind the page: HC Agency's logo, crossed by a beam of
-// light. It melts into another shape as each service scrolls in. Drawn by one
-// shader on one canvas, with a still picture where that is too slow or unwanted.
+// The liquid metal: HC Agency's logo behind the page, crossed by a beam of light,
+// and the five drops of the launch places. At each new section the logo melts,
+// flows to the other side and sets into another shape. All of it leans towards
+// the mouse and splashes when it is clicked. Still pictures stand in where this
+// is too slow or unwanted.
 (() => {
-  const box = document.querySelector('.metal');
-  if (!box) return;
+  const box = document.querySelector('.metal'), seats = document.querySelector('.seats');
+  const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
+  const small = Math.min(screen.width, screen.height) < 700;
 
-  const FRAG = `precision highp float;
-uniform vec2 uRes, uShift, uMouse;
-uniform float uT, uScale, uForm, uIn, uRip;
+  // Shared by both pictures: noise, soft joins, and the studio the metal reflects.
+  const TOOLS = `precision highp float;
+uniform vec2 uRes, uMouse;
+uniform float uT, uSide;
 
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -17,6 +22,29 @@ float fbm(vec2 p){ return .5*noise(p)+.25*noise(p*2.03+7.1)+.125*noise(p*4.1+3.7
 float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float smax(float a,float b,float k){ return -smin(-a,-b,k); }
 float sabs(float x){ return sqrt(x*x+.003); }
+`;
+  const STUDIO = `vec3 nrm(vec3 p){ vec2 e=vec2(.0015,-.0015); return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx)); }
+
+const vec3 DEEP=vec3(.12,.30,1.), ICE=vec3(.80,.90,1.), SKY=vec3(.22,.66,1.);   // the light, left to right: --g1 to --g2 in site.css
+float on;                                              // how much of the light has arrived
+
+vec3 env(vec3 r, float k){                             // the studio the metal reflects
+  float w=.11*sin(r.x*3.4+uT*.35)+.04*sin(r.x*7.-uT*.5+r.z*3.);
+  float y=r.y+w;
+  vec3 c=vec3(.004,.006,.014);
+  c+=mix(vec3(.80,.90,1.),vec3(.012,.04,.14),smoothstep(.0,.30,y))*smoothstep(-.02,.03,y)*(1.-.8*smoothstep(.2,.9,y))*mix(.42,1.,on);
+  c+=vec3(.02,.05,.14)*smoothstep(-.9,-.3,y)*smoothstep(.0,-.25,y);
+  c+=vec3(1.)*3.0*smoothstep(.66,.88,y)*smoothstep(.8,.25,abs(r.x+.1))*k*mix(.25,1.,on);
+  c+=ICE*2.4*smoothstep(.09,.01,abs(r.x-.58+.25*w))*smoothstep(.95,.3,abs(r.y))*k*mix(.4,1.,on);
+  c+=DEEP*2.6*pow(max(dot(r,normalize(vec3(-.80,-.44*uSide,.28))),0.),10.)*smoothstep(0.,.55,on);
+  c+=SKY*2.6*pow(max(dot(r,normalize(vec3(.85,.30*uSide,-.05))),0.),7.)*mix(.18,1.,smoothstep(.45,1.,on));
+  return c;
+}
+`;
+
+  const FRAG = TOOLS + `uniform vec2 uShift, uWake;                            // uWake: how far it stretches along its way, and how much it wobbles
+uniform vec3 uPull, uHit;                              // the mouse and its strength; the last click and its age
+uniform float uScale, uForm, uIn, uRip, uMelt;
 
 // Flat outlines, one per shape.
 float slab(vec2 p, vec2 b, float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
@@ -72,47 +100,58 @@ float solid(float f, vec3 p){
   if(f<4.5) return smax(bubble(q),z-.12-.26*bump(q*vec2(.8,1.),vec2(0.,.14),1.7),.26);
   return smax(cup(q),z-.10-.30*bump(q*vec2(1.,.9),vec2(-.17,.18),1.9),.20);
 }
-float map(vec3 p){
-  p=obj(p);
-  float a=floor(uForm), e=smoothstep(0.,1.,fract(uForm)), m=sin(3.14159*e);
-  p.x+=.010*sin(p.y*2.6+uT*.8)+(m*.10+uRip*.022)*sin(p.y*4.+uT*2.);
-  p.z+=.020*sin(p.x*2.3+p.y*1.9+uT*.7);
-  float d=solid(a,p);
-  if(e>.001) d=mix(d,solid(a+1.,p),e)-.05*m;
-  d+=.0045*sin(p.y*8.+uT*1.1+p.x*3.)*sin(p.x*7.-uT*.7);
-  float c=uT*.10;                                      // three drops drift around it
-  vec3 q=p-vec3(1.38*cos(c+2.708),1.30*sin(c+2.708),.10*sin(uT*.5)); d=smin(d,length(q)-.070,.11);
-  q=p-vec3(1.35*cos(c*.8+.337),1.30*sin(c*.8+.337),.12*sin(uT*.4+1.)); d=smin(d,length(q)-.095,.14);
-  q=p-vec3(1.42*cos(c*1.2+2.259),1.33*sin(c*1.2+2.259),-.05); d=smin(d,length(q)-.045,.10);
+float map(vec3 w){
+  vec3 p=w;
+  vec2 h=uPull.xy-w.xy; float near=uPull.z*exp(-dot(h,h)*2.2);
+  p.xy-=h*near*.46;                                    // the mouse draws the metal towards itself
+  p.xy*=vec2(1.+uWake.y,1.-uWake.y);
+  float len=abs(uWake.x), way=uWake.x<0.?-1.:1., x=p.x*way, m=smoothstep(0.,1.,abs(uMelt)), d;
+
+  vec3 o=obj(vec3(p.x/(1.+.45*len),p.yz));
+  o.x+=.010*sin(o.y*2.6+uT*.8)+uRip*.022*sin(o.y*4.+uT*2.);
+  o.z+=.020*sin(o.x*2.3+o.y*1.9+uT*.7);
+  if(m<.999){                                          // the shape: it sinks as it melts, and opens out of the pool as it sets
+    float g=uMelt>0.?1.:mix(1.,.58,m); vec3 q=o/g;
+    if(uMelt>0.) q.y+=m*(.34+.46*sin(o.x*4.3+uForm*2.1+.6)*cos(o.x*2.1-.4));
+    d=solid(uForm,q)*g-.10*m;
+  }
+  if(m>.001){                                          // the pool: on the move it has a full head and a thin tail
+    vec3 l=p; l.y+=(.05+.17*len)*sin(x*2.3+uT*5.5)*smoothstep(.5,-1.2,x);
+    l.yz*=1.+1.1*len*smoothstep(.1,-1.2*len-.3,x);
+    l.x=x-clamp(x,-1.15*len,.2*len);
+    float wave=sin(p.x*4.2-uT*4.6)*sin(p.y*4.6+uT*3.1)+.6*sin(p.y*7.3-uT*3.9+p.x*3.);
+    float pool=length(l*vec3(.96,1.06,1.18))-.68/(1.+.55*len)+.055*wave;
+    d=m<.999?mix(d,pool,m):pool;
+  }
+  d+=.0045*sin(o.y*8.+uT*1.1+o.x*3.)*sin(o.x*7.-uT*.7)-near*.06;
+
+  float c=uT*.10; vec3 e=obj(w); vec3 q;               // three drops drift around it
+  q=e-vec3(1.38*cos(c+2.708),1.30*sin(c+2.708),.10*sin(uT*.5)); d=smin(d,length(q)-.070,.11);
+  q=e-vec3(1.35*cos(c*.8+.337),1.30*sin(c*.8+.337),.12*sin(uT*.4+1.)); d=smin(d,length(q)-.095,.14);
+  q=e-vec3(1.42*cos(c*1.2+2.259),1.33*sin(c*1.2+2.259),-.05); d=smin(d,length(q)-.045,.10);
+  if(len>.04) for(int i=0;i<3;i++){                    // and a few more follow in its wake
+    float k=float(i); q=w+vec3(way*(.75+len*(1.35+.62*k)),.16*sin(uT*4.+k*2.4)-.05*k,.08*sin(uT*3.+k));
+    d=smin(d,length(q)-(.19-.05*k)*smoothstep(.04,.42,len),.24);
+  }
+  if(uHit.z<1.5){                                      // a click: a ring runs outwards, drops jump and fall back
+    float a=uHit.z, r=length(w.xy-uHit.xy)-2.1*a, leap=sin(min(a/1.2,1.)*3.1416);
+    d+=.024*sin(r*14.)*exp(-r*r*7.)*exp(-a*1.8);
+    for(int i=0;i<5;i++){
+      float k=float(i), g=k*1.2566+.5; vec2 u=vec2(cos(g),sin(g))*(.85+.3*sin(g*3.+1.));
+      d=smin(d,length(w-vec3(uHit.xy*(1.-leap*.5)+u*leap*1.12,.30*leap))-(.085+.075*fract(k*.62))*smoothstep(0.,.15,leap),.20);
+    }
+  }
   return d;
 }
-vec3 nrm(vec3 p){ vec2 e=vec2(.0015,-.0015); return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx)); }
-
-const vec3 DEEP=vec3(.12,.30,1.), ICE=vec3(.80,.90,1.), SKY=vec3(.22,.66,1.);   // the light, left to right: --g1 to --g2 in site.css
-const vec3 BD=vec3(.905,.375,-.2);
-float on;                                              // how much of the light has arrived
-
-vec3 env(vec3 r, float k){                             // the studio the metal reflects
-  float w=.11*sin(r.x*3.4+uT*.35)+.04*sin(r.x*7.-uT*.5+r.z*3.);
-  float y=r.y+w;
-  vec3 c=vec3(.004,.006,.014);
-  c+=mix(vec3(.80,.90,1.),vec3(.012,.04,.14),smoothstep(.0,.30,y))*smoothstep(-.02,.03,y)*(1.-.8*smoothstep(.2,.9,y))*mix(.42,1.,on);
-  c+=vec3(.02,.05,.14)*smoothstep(-.9,-.3,y)*smoothstep(.0,-.25,y);
-  c+=vec3(1.)*3.0*smoothstep(.66,.88,y)*smoothstep(.8,.25,abs(r.x+.1))*k*mix(.25,1.,on);
-  c+=ICE*2.4*smoothstep(.09,.01,abs(r.x-.58+.25*w))*smoothstep(.95,.3,abs(r.y))*k*mix(.4,1.,on);
-  c+=DEEP*2.6*pow(max(dot(r,normalize(vec3(-.80,-.44,.28))),0.),10.)*smoothstep(0.,.55,on);
-  c+=SKY*2.6*pow(max(dot(r,normalize(vec3(.85,.30,-.05))),0.),7.)*mix(.18,1.,smoothstep(.45,1.,on));
-  return c;
-}
-
+` + STUDIO + `
 void main(){
   on=smoothstep(.30,.72,uIn);
   vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y; uv-=uShift; uv/=uScale;
   vec3 ro=vec3(0.,0.,6.), rd=normalize(vec3(uv,-2.6));
-  Ry=rot(.52-.26*smoothstep(2.1,2.9,uForm)+.16*sin(uT*.27)+uMouse.x*.35); Rx=rot(-.12+.05*sin(uT*.21)-uMouse.y*.22); Rz=rot(.07);
-  vec3 U=normalize(BD), N=normalize(cross(U,vec3(.12,.25,1.))), V=cross(N,U);
+  Ry=rot((uForm>2.5?.26:.52)*uSide+.16*sin(uT*.27)+uMouse.x*(.35+.25*abs(uPull.z))); Rx=rot(-.12+.05*sin(uT*.21)-uMouse.y*(.22+.22*abs(uPull.z))); Rz=rot(.07*uSide);
+  vec3 BD=vec3(.905,.375*uSide,-.2), U=normalize(BD), N=normalize(cross(U,vec3(.12*uSide,.25,1.))), V=cross(N,U);
 
-  float b=dot(ro,rd), disc=b*b-dot(ro,ro)+2.6, tH=1e5, near=1.; vec3 metal=vec3(0.); float cov=0.;
+  float b=dot(ro,rd), room=2.6+6.*uWake.x*uWake.x+(uHit.z<1.5?.9:0.), disc=b*b-dot(ro,ro)+room, tH=1e5, near=1.; vec3 metal=vec3(0.); float cov=0.;
   float px=1.3/(uRes.y*uScale*2.6);
   if(disc>0.){
     float t=-b-sqrt(disc), far=-b+sqrt(disc), tn=t, rn=1e3;
@@ -136,7 +175,7 @@ void main(){
   float I=body*(.2+3.2*lines*lines+.7*fine*fine)*exp(-abs(u)*.30);
   float w2=.85+.42*abs(u), veil=exp(-v*v/(w2*w2)), loose=noise(vec2(v*3.2-u*.25,u*.22-uT*.10));
   I+=veil*pow(loose,3.)*.42*exp(-abs(u)*.34)*smoothstep(.2,1.2,abs(u));
-  I*=lit*(1.+1.6*exp(-pow((u-head+1.2)*1.6,2.))*(1.-uIn));
+  I*=lit*(1.+1.6*exp(-pow((u-head+1.2)*1.6,2.))*(1.-uIn)+(uHit.z<1.5?1.3*exp(-uHit.z*3.5):0.));
   vec3 lc=mix(mix(DEEP,ICE,smoothstep(-1.6,-.1,u)),SKY,smoothstep(.1,1.9,u));
   vec3 sheet=(lc*I*1.35+vec3(1.)*exp(-v*v*60.)*exp(-u*u*.7)*.9*lit)*side;
 
@@ -166,131 +205,307 @@ void main(){
   gl_FragColor=vec4(l<lo||l>hi?A:B,1.);
 }`;
 
-  const wins = [...document.querySelectorAll('[data-form]')].filter(el => el !== box);
-  const root = document.documentElement;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let vw = 0, vh = 0, places = [];
-
-  // Where the metal sits: on the right of a wide screen, on top of a tall one.
-  const pose = (h = vh) => {
-    const a = vw / vh, k = Math.min(1, h / vh);
-    return a > 1.05
-      ? { x: Math.min(.32, a * .5 - .30), y: (1 - k) * .5, s: .78 * (.35 + .65 * k) }
-      : { x: 0, y: a > .55 ? .165 : .205, s: Math.min(.52, a * .86) };   // tablets, then phones
-  };
-  const measure = () => {
-    vw = root.clientWidth; vh = box.clientHeight || innerHeight;
-    places = wins.map(el => { const r = el.getBoundingClientRect(); return { form: +el.dataset.form, top: r.top + scrollY, h: r.height, pose: pose(r.height) }; });
-  };
-
-  // The shape to show at this scroll position; it changes while the edge between
-  // two sections crosses the middle of the screen. On a phone the text ends up in
-  // front of the metal, so the light goes down as the section moves up.
-  const wanted = () => {
-    const y = scrollY;
-    let cur = null, seen = false;
-    for (const [i, p] of places.entries()) {
-      if (p.top < y + vh && p.top + p.h > y) seen = true;
-      if (!cur || p.top < y + vh * .78) cur = { i, p };
+  // The five drops. Each point of the picture only draws the drop closest to it.
+  const DROPS = TOOLS + `uniform vec3 uAt[5];                                   // where each drop is, and its size in pixels
+uniform vec4 uFeel[5];                                 // the mouse, its strength, and how much the drop wobbles
+uniform vec4 uTap[5];                                  // the last click, its age, and how much light the drop gets
+vec4 feel, tap; float seed;
+float map(vec3 w){
+  vec2 h=feel.xy-w.xy; float near=feel.z*exp(-dot(h,h)*1.1), k=seed, s=uT*.32;
+  vec3 p=w; p.xy-=h*near*.36; p.xy*=vec2(1.+feel.w,1.-feel.w);
+  float leap=tap.z<1.5?sin(min(tap.z/1.2,1.)*3.1416):0.;
+  vec3 q=p*vec3(1.-.08*sin(k*1.7),1.+.10*sin(k*2.1),1.);
+  float d=length(q)-.74+.17*leap;
+  d=smin(d,length(p-vec3(.52*cos(k*2.4+.6+s),.52*sin(k*2.4+.6+s),.1))-.42+.10*leap,.50);
+  d=smin(d,length(p-vec3(.48*cos(k*3.1+3.-s*.8),.50*sin(k*3.1+3.-s*.8),0.))-.44+.10*leap,.55);
+  d+=.014*sin(p.y*5.+k*2.+p.x*3.+uT*1.3)*sin(p.x*4.-k-uT)-near*.05;
+  if(tap.z<1.5){
+    float r=length(w.xy-tap.xy)-2.2*tap.z; d+=.022*sin(r*13.)*exp(-r*r*6.)*exp(-tap.z*1.8);
+    for(int i=0;i<6;i++){
+      float n=float(i), g=n*1.0472+k*1.7; vec2 u=vec2(cos(g),sin(g))*(1.02+.16*sin(g*3.));
+      d=smin(d,length(w-vec3(u*leap,.18*sin(g*2.)*leap))-(.10+.06*fract(n*.62+k*.3))*smoothstep(0.,.2,leap),.26);
     }
-    const { i, p } = cur, prev = places[i - 1];
-    const lit = q => vw / vh > 1.05 ? 1 : 1 - .78 * Math.min(1, Math.max(0, (y - q.top) / vh - .04) / .24);
-    if (!prev || Math.abs(prev.top + prev.h - p.top) > 4) return { ...p.pose, form: p.form, lit: lit(p), seen };
-    const k = Math.min(1, Math.max(0, (y + vh * .78 - p.top) / (vh * .56)));
-    const mix = n => prev.pose[n] + (p.pose[n] - prev.pose[n]) * k;
-    return { x: mix('x'), y: mix('y'), s: mix('s'), form: prev.form + (p.form - prev.form) * k, lit: lit(prev) + (lit(p) - lit(prev)) * k, seen };
+  }
+  return d;
+}
+` + STUDIO + `
+void main(){
+  float best=1e9; vec3 at=vec3(0.);
+  for(int i=0;i<5;i++){ float l=length(gl_FragCoord.xy-uAt[i].xy); if(l<best){ best=l; at=uAt[i]; feel=uFeel[i]; tap=uTap[i]; seed=float(i)+1.; } }
+  on=1.;
+  vec2 uv=(gl_FragCoord.xy-at.xy)/at.z/2.3077;
+  vec3 ro=vec3(0.,0.,6.), rd=normalize(vec3(uv,-2.6)); float b=dot(ro,rd), disc=b*b-dot(ro,ro)+2.1;
+  if(disc<0.){ gl_FragColor=vec4(0.); return; }
+  float t=-b-sqrt(disc), far=-b+sqrt(disc), tn=t, rn=1e3, px=1.3/(at.z*6.);
+  for(int i=0;i<44;i++){ float d=map(ro+rd*t), q=d/t; if(q<rn){rn=q;tn=t;} if(d<.001){rn=0.;break;} if(t>far) break; t+=d*.80; }
+  float cov=1.-smoothstep(px*.25,px*1.25,rn);
+  if(cov<=0.){ gl_FragColor=vec4(0.); return; }
+  vec3 p=ro+rd*tn, n=nrm(p), r=reflect(rd,n); r.xy+=uMouse*vec2(-.16,-.10);
+  float nv=max(dot(-rd,n),0.), occ=clamp(map(p+r*.28+n*.02)/.24,0.,1.);
+  vec3 c=env(r,smoothstep(.36,.62,nv))*mix(.22,1.,occ)*vec3(.95,.97,1.)*(.05+.95*smoothstep(.0,.27,nv))+pow(1.-nv,3.)*vec3(.02,.05,.13);
+  c*=1.+(tap.z<1.5?.9*exp(-tap.z*4.):0.); c=1.-exp(-c*1.25); c=pow(c,vec3(.92))*tap.w;
+  gl_FragColor=vec4(c*cov,cov);
+}`;
+
+  // ---------- Drawing ----------
+  const context = alpha => {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl', { antialias: false, alpha, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+    return gl && { canvas, gl };
   };
-
-  let glow = '';
-  const dim = v => { v = v.toFixed(2); if (v !== glow) box.style.opacity = glow = v; };
-
-  // Still pictures: reduced motion, data saver, no WebGL, or a slow machine.
-  const still = () => {
-    box.classList.add('still'); box.querySelector('canvas')?.remove();
-    const set = () => { const w = wanted(); dim(w.lit); box.dataset.form = Math.round(w.form); box.classList.toggle('low', w.y > 0 && vw / vh > 1.05); };
-    measure(); set();
-    addEventListener('scroll', set, { passive: true });
-    addEventListener('resize', () => { measure(); set(); });
-  };
-  if (calm || navigator.connection?.saveData) return still();
-
-  const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
-  if (!gl) return still();
-
-  const small = Math.min(screen.width, screen.height) < 700;
-  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const program = frag => {
+  const program = (gl, frag) => {
     const p = gl.createProgram();
-    gl.attachShader(p, shader(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, frag));
+    for (const [type, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'], [gl.FRAGMENT_SHADER, frag]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
     gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
     return p;
   };
-  const prog = program(FRAG.replace('STEPS', small ? '60' : '84')), soft = program(SOFT);
-
-  const start = () => {
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS) || !gl.getProgramParameter(soft, gl.LINK_STATUS)) return still();
+  const names = (gl, p, list) => Object.fromEntries(list.map(n => [n, gl.getUniformLocation(p, n)]));
+  const sheet = gl => {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const pic = gl.createTexture(), pad = gl.createFramebuffer();
-    gl.bindTexture(gl.TEXTURE_2D, pic);
-    for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]);
-    const uPx = gl.getUniformLocation(soft, 'uPx');
-    const u = Object.fromEntries(['uRes', 'uShift', 'uMouse', 'uT', 'uScale', 'uForm', 'uIn', 'uRip'].map(n => [n, gl.getUniformLocation(prog, n)]));
+  };
+  // Wait for a shader without blocking the page, where the browser allows it.
+  const ready = (gl, p, then) => {
+    const ext = gl.getExtension('KHR_parallel_shader_compile');
+    const wait = () => !ext || gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR) ? then() : setTimeout(wait, 30);
+    wait();
+  };
+  // Draw fewer pixels when frames come late; `less` says if that is still possible.
+  const pace = less => {
+    let slow = 0, count = 0;
+    return { rest: () => { count = slow = 0; }, tick: raw => {
+      if (++count > 12 && raw < 1000) slow = slow * .93 + raw * .07;
+      if (count > 50 && slow > 23) { less(slow); count = slow = 0; }
+    } };
+  };
+  const near = (dt, speed) => 1 - Math.exp(-dt * speed);
 
-    let budget = small ? 420e3 : 1000e3;               // pixels drawn per frame
-    const resize = () => {
-      measure();
-      const q = Math.min(devicePixelRatio, 1.5, Math.sqrt(budget / (vw * vh)));
-      canvas.width = Math.round(vw * q); canvas.height = Math.round(vh * q);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, canvas.width, canvas.height, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, pad); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pic, 0);
+  // ---------- The big shapes ----------
+  const big = () => {
+    const wins = [...document.querySelectorAll('[data-form]')].filter(el => el !== box);
+    const swings = wins.some(el => el.dataset.side);
+    let vw = 0, vh = 0, places = [];
+    const wide = () => vw / vh > 1.05;
+
+    // Where the metal sits: right or left on a wide screen, on top of a tall one.
+    const pose = (h, side) => {
+      const a = vw / vh, k = Math.min(1, h / vh);
+      return wide()
+        ? { x: side * Math.min(.32, a * .5 - .30), y: (1 - k) * .5, s: .78 * (.35 + .65 * k), side }
+        : { x: swings ? side * a * .08 : 0, y: a > .55 ? .165 : .205, s: Math.min(.52, a * .80), side };   // tablets, then phones
+    };
+    const measure = () => {
+      vw = root.clientWidth; vh = box.clientHeight || innerHeight;
+      places = wins.map(el => { const r = el.getBoundingClientRect(); return { form: +el.dataset.form, top: r.top + scrollY, h: r.height, pose: pose(r.height, el.dataset.side === 'left' ? -1 : 1) }; });
     };
 
-    let t = 229, last = 0, raf = 0, shown = false, slow = 0, count = 0, light = root.classList.contains('seen') ? 1 : 0;
-    let form = null, mx = 0, my = 0, tx = 0, ty = 0, rip = 0, lastY = scrollY;
-    const frame = now => {
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(.05, (now - last) / 1000 || .016), raw = now - last; last = now;
-      const w = wanted();
-      if (!w.seen && shown) { form = w.form; lastY = scrollY; count = slow = 0; return; }
-      dim(w.lit);
-      t += dt; light = Math.min(1, light + dt / 2.1);
-      form = form === null || Math.abs(w.form - form) > 1.3 ? w.form : form + (w.form - form) * (1 - Math.exp(-dt * 9));
-      if (Math.abs(w.form - form) < .002) form = w.form;
-      mx += (tx - mx) * (1 - Math.exp(-dt * 3)); my += (ty - my) * (1 - Math.exp(-dt * 3));
-      rip += (Math.min(1, Math.abs(scrollY - lastY) / dt / 2600) - rip) * (1 - Math.exp(-dt * (Math.abs(scrollY - lastY) > 1 ? 9 : 2.4))); lastY = scrollY;
-      gl.useProgram(prog); gl.bindFramebuffer(gl.FRAMEBUFFER, pad);
-      gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform2f(u.uShift, w.x, w.y); gl.uniform2f(u.uMouse, mx, my);
-      gl.uniform1f(u.uT, t); gl.uniform1f(u.uScale, w.s); gl.uniform1f(u.uForm, form); gl.uniform1f(u.uIn, light); gl.uniform1f(u.uRip, rip);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.useProgram(soft); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.uniform2f(uPx, 1 / canvas.width, 1 / canvas.height); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (!shown) { shown = true; box.append(canvas); requestAnimationFrame(() => box.classList.add('live')); try { sessionStorage.setItem('seen', 1); } catch {} }
-
-      // Draw fewer pixels when frames come late, and give up if that isn't enough.
-      if (++count > 12 && raw < 1000) { slow = slow * .93 + raw * .07; }
-      if (count > 50 && slow > 23) {
-        if (budget < 130e3) { if (slow > 42) { cancelAnimationFrame(raf); return still(); } }
-        else { budget *= .68; resize(); }
-        count = 0; slow = 0;
+    // The shape this scroll position calls for. On a wide screen the metal leaves
+    // as soon as the next section is on its way, whichever way the page moves, so
+    // it has changed side before the text arrives. On a tall one the text ends up
+    // in front of the metal, so the light goes down as the section moves up.
+    let last = 0, down = true, turn = scrollY;
+    const wanted = () => {
+      const y = scrollY;
+      if (down ? y > turn : y < turn) turn = y; else if (Math.abs(y - turn) > 48) { down = !down; turn = y; }
+      const line = wide() ? (down ? .68 : .36) : .42;
+      let at = null, seen = false;
+      places.forEach((p, i) => { if (p.top >= y + vh || p.top + p.h <= y) return; seen = true; if (at === null || p.top < y + vh * line) at = i; });
+      const p = places[last = at ?? last], prev = places[last - 1];
+      let lit = 1;
+      if (!wide()) {
+        lit = 1 - .78 * Math.min(1, Math.max(0, (y - p.top) / vh - .04) / .24);
+        if (prev && Math.abs(prev.top + prev.h - p.top) < 4) lit = Math.min(lit, .22 + .78 * Math.min(1, Math.max(0, y + vh * line - p.top) / (vh * .2)));
       }
+      return { ...p.pose, form: p.form, lit, seen };
     };
 
-    resize();
-    addEventListener('resize', resize);
-    addEventListener('load', measure);
-    new ResizeObserver(measure).observe(document.querySelector('main'));
-    addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = e.clientX / vw * 2 - 1; ty = 1 - e.clientY / vh * 2; }, { passive: true });
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); still(); });
-    raf = requestAnimationFrame(frame);
+    let glow = '';
+    const dim = v => { v = v.toFixed(2); if (v !== glow) box.style.opacity = glow = v; };
+
+    const still = () => {
+      box.classList.add('still'); box.querySelector('canvas')?.remove(); root.classList.remove('on-metal');
+      const set = () => { const w = wanted(); dim(w.lit); box.dataset.form = w.form; if (swings) box.dataset.side = w.side < 0 ? 'left' : 'right'; box.classList.toggle('low', w.y > 0 && wide()); };
+      measure(); set();
+      addEventListener('scroll', set, { passive: true });
+      addEventListener('resize', () => { measure(); set(); });
+    };
+    if (calm) return still();
+    const c = context(false);
+    if (!c) return still();
+    const { canvas, gl } = c;
+    const prog = program(gl, FRAG.replace('STEPS', small ? '60' : '84')), soft = program(gl, SOFT);
+
+    ready(gl, prog, () => {
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS) || !gl.getProgramParameter(soft, gl.LINK_STATUS)) return still();
+      sheet(gl);
+      const pic = gl.createTexture(), pad = gl.createFramebuffer();
+      gl.bindTexture(gl.TEXTURE_2D, pic);
+      for (const [k, v] of [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k], gl[v]);
+      const uPx = gl.getUniformLocation(soft, 'uPx');
+      const u = names(gl, prog, ['uRes', 'uShift', 'uMouse', 'uWake', 'uPull', 'uHit', 'uT', 'uScale', 'uForm', 'uIn', 'uRip', 'uMelt', 'uSide']);
+
+      let budget = small ? 420e3 : 1000e3;             // pixels drawn per frame
+      const resize = () => {
+        measure();
+        const q = Math.min(devicePixelRatio, 1.5, Math.sqrt(budget / (vw * vh)));
+        canvas.width = Math.round(vw * q); canvas.height = Math.round(vh * q);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, canvas.width, canvas.height, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, pad); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pic, 0);
+      };
+      const beat = pace(slow => { if (budget >= 130e3) { budget *= .68; stale = true; } else if (slow > 42) { cancelAnimationFrame(raf); still(); } });
+
+      let t = 229, before = 0, raf = 0, shown = false, away = false, lit = 1, light = root.classList.contains('seen') ? 1 : 0;
+      let form = null, melt = light ? 0 : 1, x = 0, y = 0, s = 1, vx = 0, wake = 0, vWake = 0, wob = 0, vWob = 0;
+      let mx = 0, my = 0, tx = 0, ty = 0, rip = 0, lastY = scrollY, burst = false, stale = false;
+      const mouse = { cx: 0, cy: 0, on: false, press: false, x: 0, y: 0, z: 0 }, hit = { x: 0, y: 0, age: 9 };
+      // From a point on the screen to a point on the metal, which is about one unit around.
+      const spot = () => [((mouse.cx - vw / 2) / vh - x) / s * 2.3077, ((vh / 2 - mouse.cy) / vh - y) / s * 2.3077];
+      const inside = () => { const [a, b] = spot(); return Math.hypot(a / 1.12, b / 1.10) < 1; };
+
+      const frame = now => {
+        raf = requestAnimationFrame(frame);
+        const raw = now - before, dt = Math.min(.05, raw / 1000 || .016); before = now;
+        if (stale) { resize(); stale = false; }          // here, because a new size clears the canvas
+        const w = wanted();
+        if (!w.seen && shown) { away = true; lastY = scrollY; beat.rest(); return; }
+        if (form === null || away) {                   // coming into view: it sets as the section opens
+          form = w.form; x = w.x; vx = wake = vWake = 0; lit = w.lit; if (away) melt = 1; away = false;
+        }
+        t += dt; light = Math.min(1, light + dt / 2.1);
+
+        // Melt, change shape while liquid, set again (a negative value tells the shader that it is setting).
+        if (form !== w.form || burst) { melt = Math.min(1, melt + dt / (burst ? .20 : .62)); if (melt === 1) { form = w.form; burst = false; } }
+        else if (light > .40) melt = Math.max(0, melt - dt / 1.0);
+        // It slides like a mass on a spring, drags a tail behind it, and wobbles when it stops.
+        for (let i = 0; i < 2; i++) {
+          const h = dt / 2;
+          vx += ((w.x - x) * 17 - vx * 7.0) * h; x += vx * h;
+          vWake += ((Math.max(-.95, Math.min(.95, vx / s * .60)) - wake) * 95 - vWake * 8.5) * h; wake += vWake * h;
+          vWob += (-wob * 230 - vWob * 5.2) * h; wob += vWob * h;
+        }
+        y += (w.y - y) * near(shown ? dt : 9, 7); s += (w.s - s) * near(shown ? dt : 9, 7);
+        lit += (w.lit - lit) * near(dt, 9); dim(lit);
+
+        mx += (tx - mx) * near(dt, 3); my += (ty - my) * near(dt, 3);
+        const [a, b] = spot(), far = Math.hypot(a / 1.12, b / 1.10);
+        const pull = !mouse.on ? 0 : mouse.press ? -1.5 : Math.max(0, Math.min(1, (1.75 - far) / .75)) * (1 - melt * .6);
+        mouse.x += (a - mouse.x) * near(dt, mouse.z < .05 && !mouse.press ? 60 : 11); mouse.y += (b - mouse.y) * near(dt, mouse.z < .05 && !mouse.press ? 60 : 11);
+        mouse.z += (pull - mouse.z) * near(dt, mouse.press ? 16 : 6);
+        hit.age += dt;
+        const jump = Math.abs(scrollY - lastY); lastY = scrollY;
+        rip += (Math.min(1, jump / dt / 2600) - rip) * near(dt, jump > 1 ? 9 : 2.4);
+
+        gl.useProgram(prog); gl.bindFramebuffer(gl.FRAMEBUFFER, pad);
+        gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform2f(u.uShift, x, y); gl.uniform2f(u.uMouse, mx, my); gl.uniform2f(u.uWake, wake, wob);
+        gl.uniform3f(u.uPull, mouse.x, mouse.y, mouse.z); gl.uniform3f(u.uHit, hit.x, hit.y, hit.age);
+        gl.uniform1f(u.uT, t); gl.uniform1f(u.uScale, s); gl.uniform1f(u.uForm, form); gl.uniform1f(u.uIn, light); gl.uniform1f(u.uRip, rip); gl.uniform1f(u.uMelt, form === w.form && !burst ? -melt : melt);
+        gl.uniform1f(u.uSide, w.x ? Math.max(-1, Math.min(1, x / Math.abs(w.x))) : 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.useProgram(soft); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.uniform2f(uPx, 1 / canvas.width, 1 / canvas.height); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!shown) { shown = true; box.append(canvas); requestAnimationFrame(() => box.classList.add('live')); try { sessionStorage.setItem('seen', 1); } catch {} }
+        beat.tick(raw);
+      };
+
+      resize();
+      addEventListener('resize', resize);
+      addEventListener('load', measure);
+      new ResizeObserver(measure).observe(document.querySelector('main'));
+
+      // The mouse only counts where the metal shows, never on a link, a button or a panel.
+      const free = el => el.closest?.('[data-form]') && !el.closest('a, button, input, textarea, label, .glass');
+      const move = e => { mouse.cx = e.clientX; mouse.cy = e.clientY; };
+      addEventListener('pointermove', e => {
+        move(e);
+        if (e.pointerType !== 'mouse') return;
+        tx = e.clientX / vw * 2 - 1; ty = 1 - e.clientY / vh * 2; mouse.on = Boolean(e.target.closest?.('[data-form]'));
+        root.classList.toggle('on-metal', Boolean(free(e.target)) && !e.target.closest('h1, h2, p') && inside());
+      }, { passive: true });
+      root.addEventListener('pointerleave', () => { mouse.on = false; });
+      addEventListener('pointerdown', e => { move(e); if (e.button || !free(e.target) || !inside()) return; [mouse.x, mouse.y] = spot(); mouse.on = mouse.press = true; }, { passive: true });
+      addEventListener('pointerup', e => {
+        if (!mouse.press) return;
+        [hit.x, hit.y] = spot(); hit.age = 0; vWob += 2.3; burst = true; mouse.press = false; if (e.pointerType !== 'mouse') mouse.on = false;
+      });
+      addEventListener('pointercancel', () => { mouse.press = mouse.on = false; });
+      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); still(); });
+      raf = requestAnimationFrame(frame);
+    });
   };
 
-  // Wait for the shader without blocking the page, where the browser allows it.
-  const ext = gl.getExtension('KHR_parallel_shader_compile');
-  const wait = () => !ext || gl.getProgramParameter(prog, ext.COMPLETION_STATUS_KHR) ? start() : setTimeout(wait, 30);
-  wait();
+  // ---------- The five drops ----------
+  const drops = () => {
+    if (calm) return;
+    const c = context(true);
+    if (!c) return;
+    const { canvas, gl } = c, prog = program(gl, DROPS), row = seats.parentElement, seat = [...seats.children].slice(0, 5);
+    ready(gl, prog, () => {
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      sheet(gl); gl.useProgram(prog);
+      const u = names(gl, prog, ['uRes', 'uMouse', 'uT', 'uSide', 'uAt', 'uFeel', 'uTap']);
+      const all = seat.map(li => ({ li, light: li.classList.contains('taken') ? .3 : 1, cx: 0, cy: 0, r: 1, x: 0, y: 0, z: 0, wob: 0, v: 0, tx: 0, ty: 0, age: 9 }));
+      const EDGE = 56;                                 // room for the splashes around the row
+      let q = 1, H = 0, budget = small ? 300e3 : 700e3, t = 0, before = 0, raf = 0, shown = false, stale = false, mx = 0, my = 0;
+      const mouse = { x: -999, y: -999, on: false, press: null };
+      const resize = () => {
+        const w = seats.clientWidth, pics = all.map(d => d.li.querySelector('img'));
+        H = pics[0].offsetHeight + EDGE * 2;
+        q = Math.min(devicePixelRatio, 1.5, Math.sqrt(budget / ((w + EDGE) * H)));
+        canvas.width = Math.round((w + EDGE) * q); canvas.height = Math.round(H * q);
+        canvas.style.cssText = `width:${w + EDGE}px;height:${H}px;left:${-EDGE / 2}px;top:${-EDGE}px`;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        const o = row.getBoundingClientRect();
+        all.forEach((d, i) => { const m = pics[i].getBoundingClientRect(); d.cx = m.left - o.left + m.width / 2 + EDGE / 2; d.cy = m.top - o.top + m.height / 2 + EDGE; d.r = m.width * .47; });
+      };
+      const beat = pace(slow => { if (budget >= 90e3) { budget *= .68; stale = true; } else if (slow > 42) { cancelAnimationFrame(raf); raf = 0; view.disconnect(); canvas.remove(); row.classList.remove('live'); } });
+      const at = new Float32Array(15), feel = new Float32Array(20), tap = new Float32Array(20);
+
+      const frame = now => {
+        raf = requestAnimationFrame(frame);
+        const raw = now - before, dt = Math.min(.05, raw / 1000 || .016); before = now; t += dt;
+        if (stale) { resize(); stale = false; }
+        const box = canvas.getBoundingClientRect();
+        mx += ((mouse.on ? (mouse.x - box.left) / box.width * 2 - 1 : 0) - mx) * near(dt, 4); my += ((mouse.on ? 1 - (mouse.y - box.top) / box.height * 2 : 0) - my) * near(dt, 4);
+        all.forEach((d, i) => {
+          const a = (mouse.x - box.left - d.cx) / d.r, b = (box.top + d.cy - mouse.y) / d.r, far = Math.hypot(a, b);
+          const pull = !mouse.on ? 0 : mouse.press === d ? -1.3 : Math.max(0, Math.min(1, (1.9 - far) / .8));
+          const quick = d.z < .05 && pull >= 0 ? 60 : 10;
+          d.x += (a - d.x) * near(dt, quick); d.y += (b - d.y) * near(dt, quick); d.z += (pull - d.z) * near(dt, mouse.press === d ? 16 : 6);
+          for (let k = 0; k < 2; k++) { d.v += (-d.wob * 200 - d.v * 4.4) * dt / 2; d.wob += d.v * dt / 2; }
+          d.age += dt;
+          at.set([d.cx * q, canvas.height - d.cy * q, d.r * q], i * 3); feel.set([d.x, d.y, d.z, d.wob], i * 4); tap.set([d.tx, d.ty, d.age, d.light], i * 4);
+        });
+        gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform2f(u.uMouse, mx, my); gl.uniform1f(u.uT, t); gl.uniform1f(u.uSide, 1);
+        gl.uniform3fv(u.uAt, at); gl.uniform4fv(u.uFeel, feel); gl.uniform4fv(u.uTap, tap);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!shown) { shown = true; row.prepend(canvas); row.classList.add('live'); }
+        beat.tick(raw);
+      };
+
+      resize();
+      new ResizeObserver(resize).observe(seats);
+      const view = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); raf = 0; if (e.isIntersecting) { before = performance.now(); beat.rest(); raf = requestAnimationFrame(frame); } }, { rootMargin: '80px' });
+      view.observe(seats);
+      const closest = () => { const b = canvas.getBoundingClientRect(); return all.map(d => [Math.hypot(mouse.x - b.left - d.cx, mouse.y - b.top - d.cy) / d.r, d]).sort((m, n) => m[0] - n[0])[0]; };
+      const move = e => { mouse.x = e.clientX; mouse.y = e.clientY; };
+      seats.addEventListener('pointermove', e => {
+        const b = canvas.getBoundingClientRect(), [far, d] = [closest()[0], closest()[1]], speed = Math.hypot(e.clientX - mouse.x, e.clientY - mouse.y);
+        if (e.pointerType === 'mouse') { mouse.on = true; if (far < 1.1 && speed < 200) d.v += speed * .012; }
+        move(e);
+      }, { passive: true });
+      seats.addEventListener('pointerleave', () => { mouse.on = false; mouse.press = null; });
+      seats.addEventListener('pointerdown', e => { move(e); if (e.button) return; const [far, d] = closest(); if (far < 1.3) { mouse.press = d; mouse.on = true; } }, { passive: true });
+      addEventListener('pointerup', e => {
+        const d = mouse.press; if (!d) return;
+        const b = canvas.getBoundingClientRect(); d.tx = (mouse.x - b.left - d.cx) / d.r; d.ty = (b.top + d.cy - mouse.y) / d.r; d.age = 0; d.v += 2.6; mouse.press = null; if (e.pointerType !== 'mouse') mouse.on = false;
+      });
+      addEventListener('pointercancel', () => { mouse.press = null; mouse.on = false; });
+      canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); view.disconnect(); canvas.remove(); row.classList.remove('live'); });
+    });
+  };
+
+  if (box) big();
+  if (seats) drops();
 })();

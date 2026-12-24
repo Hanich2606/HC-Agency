@@ -1,5 +1,5 @@
 // Page shell: head, header, footer and the phone bar, in French and English.
-import { SITE, asset, esc, waButton, wa, typo } from './lib.mjs';
+import { SITE, offer, asset, esc, waButton, wa, typo } from './lib.mjs';
 import { waIcon } from './icons.mjs';
 
 export const routes = {
@@ -9,7 +9,9 @@ export const routes = {
   marketing: { fr: '/marketing-digital', en: '/en/digital-marketing' },
   food: { fr: '/restaurants-cafes', en: '/en/restaurants-cafes' },
   work: { fr: '/realisations', en: '/en/work' },
-  pricing: { fr: '/tarifs', en: '/en/pricing' },
+  // The price list is a private page: Hani sends its link to a client. Nothing on
+  // the site points to it. Change listCode in data/offer.json to change its address.
+  pricing: { fr: `/tarifs-${offer.listCode}`, en: `/en/pricing-${offer.listCode}` },
   tips: { fr: '/conseils' },
   about: { fr: '/a-propos', en: '/en/about' },
   contact: { fr: '/contact', en: '/en/contact' },
@@ -19,17 +21,17 @@ export const routes = {
 
 const T = {
   fr: {
-    skip: 'Aller au contenu', menu: 'Menu', close: 'Fermer', home: 'HC Agency, accueil', nav: 'Menu principal',
-    links: [['branding', 'Branding'], ['sites', 'Sites web'], ['marketing', 'Marketing digital'], ['work', 'Réalisations'], ['pricing', 'Tarifs'], ['about', 'À propos']],
-    more: [['food', 'Restaurants et cafés'], ['tips', 'Conseils'], ['contact', 'Contact']],
+    skip: 'Aller au contenu', menu: 'Menu', close: 'Fermer', home: 'HC Agency, accueil', nav: 'Menu principal', start: 'Accueil',
+    links: [['branding', 'Branding'], ['sites', 'Sites web'], ['marketing', 'Marketing digital'], ['work', 'Réalisations'], ['about', 'À propos'], ['contact', 'Contact']],
+    more: [['food', 'Restaurants et cafés'], ['tips', 'Conseils']],
     other: 'English', wa: 'WhatsApp', write: 'Écrire sur WhatsApp', hello: 'Bonjour HC Agency, je vous écris depuis votre site.',
     foot: 'Branding, sites web et marketing digital pour les commerces et les marques en Tunisie.',
     svc: 'Services', pages: 'Le studio', talk: 'Nous écrire', legal: [['legal', 'Mentions légales'], ['terms', 'Conditions']], contact: 'Contact', city: 'Tunis, Tunisie', hours: 'Réponse sous 24 h, du lundi au samedi.'
   },
   en: {
-    skip: 'Skip to content', menu: 'Menu', close: 'Close', home: 'HC Agency, home', nav: 'Main menu',
-    links: [['branding', 'Branding'], ['sites', 'Websites'], ['marketing', 'Digital marketing'], ['work', 'Work'], ['pricing', 'Pricing'], ['about', 'About']],
-    more: [['food', 'Restaurants and cafés'], ['contact', 'Contact']],
+    skip: 'Skip to content', menu: 'Menu', close: 'Close', home: 'HC Agency, home', nav: 'Main menu', start: 'Home',
+    links: [['branding', 'Branding'], ['sites', 'Websites'], ['marketing', 'Digital marketing'], ['work', 'Work'], ['about', 'About'], ['contact', 'Contact']],
+    more: [['food', 'Restaurants and cafés']],
     other: 'Français', wa: 'WhatsApp', write: 'Write on WhatsApp', hello: 'Hello HC Agency, I’m writing from your website.',
     foot: 'Branding, websites and digital marketing for shops and brands in Tunisia.',
     svc: 'Services', pages: 'The studio', talk: 'Write to us', legal: [['legal', 'Legal notice'], ['terms', 'Terms']], contact: 'Contact', city: 'Tunis, Tunisia', hours: 'A reply within 24 hours, Monday to Saturday.'
@@ -37,7 +39,7 @@ const T = {
 };
 
 // Pages with their own picture for link previews (WhatsApp, Instagram, Google).
-const CARDS = ['home', 'branding', 'sites', 'marketing', 'food', 'contact'];
+const CARDS = ['home', 'branding', 'sites', 'marketing', 'food', 'contact', 'pricing'];
 
 export const shell = ({ l, key, path, alt, title, desc, body, pieces = false, og, schema, hello, noindex = false }) => {
   const t = T[l], o = l === 'fr' ? 'en' : 'fr';
@@ -55,7 +57,7 @@ export const shell = ({ l, key, path, alt, title, desc, body, pieces = false, og
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">${hasAlt ? `
+${noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="canonical" href="${url}">${hasAlt ? `
 <link rel="alternate" hreflang="fr" href="${fr}">
 <link rel="alternate" hreflang="en" href="${en}">
 <link rel="alternate" hreflang="x-default" href="${fr}">` : ''}`}
@@ -75,23 +77,22 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="stylesheet" href="${asset('/css/site.css')}">${pieces ? `
 <link rel="stylesheet" href="${asset('/css/tables.css')}">` : ''}
 <script src="${asset('/js/site.js')}" defer></script>${form ? `
-<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seen'))document.documentElement.classList.add('seen')}catch{}</script>
+<script src="${asset('/js/first.js')}"></script>
 <script src="${asset('/js/metal.js')}" defer></script>` : ''}${schema ? `
 <script type="application/ld+json">${JSON.stringify(schema)}</script>` : ''}
 </head>
 <body>
 <a class="skip" href="#contenu">${t.skip}</a>${form ? `
-<div class="metal${/^\s*<section class="page-top" data-form/.test(body) ? ' low' : ''}" data-form="${form}" aria-hidden="true"></div>` : ''}
+<div class="metal${/^\s*<section class="page-top" data-form/.test(body) ? ' low' : ''}" data-form="${form}"${body.includes('data-side="left"') ? ' data-side="right"' : ''} aria-hidden="true"></div>` : ''}
 <header class="top">
   <div class="bar glass lens">
     <a class="top-logo" href="${routes.home[l]}"><img src="/img/logo-white.svg" alt="${t.home}" width="96" height="32"></a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-open="${t.menu}" data-close="${t.close}">${t.menu}</button>
     <nav class="nav" id="nav" aria-label="${t.nav}">
-      <ul>${t.links.map(([k, n]) => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${n}</a></li>`).join('')}</ul>
-      <ul class="nav-more">${t.more.map(([k, n]) => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${n}</a></li>`).join('')}</ul>
-      <a class="lang" href="${other}" hreflang="${o}" lang="${o}">${t.other}</a>
+      <ul>${[['home', t.start], ...t.links].map(([k, n]) => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${n}</a></li>`).join('')}</ul>
+      <ul class="nav-more">${t.more.map(([k, n]) => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${n}</a></li>`).join('')}<li><a href="${other}" hreflang="${o}" lang="${o}">${t.other}</a></li></ul>
     </nav>
-    ${waButton(t.wa, hi, 'btn sm top-wa')}
+    <div class="bar-end"><a class="lang" href="${other}" hreflang="${o}" lang="${o}" title="${t.other}">${o.toUpperCase()}</a>${waButton(t.wa, hi, 'btn sm top-wa')}</div>
   </div>
 </header>
 <main id="contenu" tabindex="-1">

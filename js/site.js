@@ -75,7 +75,9 @@
   // Price list: tick lines, read the bill, send it on WhatsApp.
   const bill = $('.bill');
   if (bill) {
-    const fr = bill.dataset.l === 'fr', boxes = $$('.pl input'), on = $('.bill-on', bill), send = $('.btn', on), tip = $('.bill-tip', bill);
+    const fr = bill.dataset.l === 'fr', boxes = $$('.pl input'), on = $('.bill-on', bill), send = $('a.btn', on), tip = $('.bill-tip', bill);
+    const who = $('#bill-nom', bill), copy = $('.bill-copy', bill), label = copy.textContent;
+    let text = '';
     const dt = n => (fr ? String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f') : n.toLocaleString('en-GB')) + '\u00a0DT';
     const each = n => dt(n) + (fr ? ' par mois' : ' a month');
     const val = (b, k) => Number(b.dataset[k]);
@@ -114,18 +116,33 @@
 
       const lines = picked.map(b => `- ${b.dataset.name}${covered.has(b.value) ? '' : (fr ? ' : ' : ': ') + priceOf(b)}`).join('\n');
       const total = [once && dt(once), month && each(month)].filter(Boolean).join(' + ');
-      const text = (fr ? `Bonjour HC Agency, voici ma liste :\n${lines}\nTotal : ${total || 'sur devis'}\nMon commerce : ` : `Hello HC Agency, here is my list:\n${lines}\nTotal: ${total || 'on quote'}\nMy business is: `);
-      send.href = `https://wa.me/${bill.dataset.wa}?text=${encodeURIComponent(text)}`;
+      text = fr ? `Bonjour HC Agency, voici ma liste :\n${lines}\nTotal : ${total || 'sur devis'}\nMon commerce : ` : `Hello HC Agency, here is my list:\n${lines}\nTotal: ${total || 'on quote'}\nMy business is: `;
       if (bar) {
         $('span', bar).textContent = picked.length ? `${bill.dataset.sum}, ${total.replace(fr ? ' par mois' : ' a month', fr ? '/mois' : '/month') || (fr ? 'sur devis' : 'on quote')}` : barText;
-        bar.href = picked.length ? send.href : barLink;
         bar.classList.toggle('stay', picked.length > 0);
       }
+      address();
     };
-    boxes.forEach(b => b.addEventListener('change', () => {
-      if (b.checked && b.dataset.one) boxes.forEach(x => { if (x !== b && x.dataset.one === b.dataset.one) x.checked = false; });
-      draw();
-    }));
+    const address = () => {
+      send.href = `https://wa.me/${bill.dataset.wa}?text=${encodeURIComponent(text + who.value.trim())}`;
+      if (bar) bar.href = on.hidden ? barLink : send.href;
+      copy.textContent = label;
+    };
+    const alone = b => { if (b.checked && b.dataset.one) boxes.forEach(x => { if (x !== b && x.dataset.one === b.dataset.one) x.checked = false; }); };
+    boxes.forEach(b => b.addEventListener('change', () => { alone(b); draw(); }));
+    who.addEventListener('input', address);
+
+    // A link made for one client: ?pour=El+Mida&liste=menu,google
+    const asked = new URLSearchParams(location.search), name = (asked.get('pour') || '').trim().slice(0, 60), ids = (asked.get('liste') || '').split(',');
+    if (name) { who.value = name; $('h1').textContent = bill.dataset.pour.replace('{nom}', () => name); }
+    boxes.forEach(b => { if (ids.includes(b.value)) { b.checked = true; alone(b); } });
+    $$('a[hreflang]').forEach(a => { a.search = location.search; });
+    copy.addEventListener('click', async () => {
+      const nom = encodeURIComponent(who.value.trim()).replace(/%20/g, '+');
+      const link = `${location.origin}${location.pathname}?${nom ? `pour=${nom}&` : ''}liste=${boxes.filter(b => b.checked).map(b => b.value).join(',')}`;
+      history.replaceState(null, '', link);
+      try { await navigator.clipboard.writeText(link); copy.textContent = copy.dataset.done; } catch { copy.textContent = copy.dataset.manual; }
+    });
     draw();
   }
 

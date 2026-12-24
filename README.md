@@ -6,7 +6,7 @@ A static site in French and English. The pages at the root of this folder are ge
 
 | What | Where |
 |---|---|
-| A price, a delivery time, a pack, an option | `data/offer.json` (the site, the bill on the price page and the assistant all read it) |
+| A price, a delivery time, a pack, an option | `data/offer.json` (the private price list, the public pages and the assistant all come from it) |
 | The number of launch places taken | `launchTaken` in `data/offer.json` |
 | A text on a page | `src/pages/` |
 | Header, footer, the "three free ideas" section | `src/shell.mjs` |
@@ -24,13 +24,29 @@ node server.js           # opens the site on http://localhost:3000
 
 Commit the generated pages too: hosting has no build step.
 
+## The price list
+
+The public pages never show an amount. They show how long each service takes, and their buttons ask for the price on WhatsApp.
+
+Every price is on one private page: **hcagency.tn/tarifs-hc27**, or **hcagency.tn/en/pricing-hc27** in English. Nothing on the site links to it, search engines are asked to skip it and it is not in the sitemap. It has no password: anyone who receives the link can open it and pass it on.
+
+To prepare a link for one client, open the page, tick the services you suggest, type the name of the business and press "Copier le lien de cette liste". The client sees their name in the headline and the total already made:
+
+```
+https://hcagency.tn/tarifs-hc27?pour=El+Mida&liste=menu,google
+```
+
+To close the old link and open a new one, change `listCode` in `data/offer.json` and build again.
+
+This repository holds the prices too. Keep it private on GitHub if they must stay private.
+
 ## The liquid metal
 
-`js/metal.js` draws the metal behind the page and melts it from one shape to the next while the visitor scrolls. A section chooses its shape with `data-form`:
+`js/metal.js` draws the metal behind the page and melts it from one shape to the next while the visitor scrolls. A section chooses its shape with `data-form`, and `data-side="left"` sends it to the left of the screen:
 
 | `data-form` | Shape | Used for |
 |---|---|---|
-| 0 | The HC mark | Home, about, prices |
+| 0 | The HC mark | Home, about, the price list |
 | 1 | ® | Branding |
 | 2 | Cursor | Websites |
 | 3 | Heart | Digital marketing |
@@ -39,7 +55,9 @@ Commit the generated pages too: hosting has no build step.
 
 The two colours of the light are written twice and must stay the same: `--g1` and `--g2` in `css/site.css`, `DEEP` and `SKY` in `js/metal.js`.
 
-Visitors who ask for less motion, save data, have JavaScript off or use a slow device see the still pictures in `img/metal/` instead. Their name is the shape's number, with `-m` for phones.
+The metal leans towards the mouse, dents under a press, and bursts then sets again on a click or a tap. The five drops of the launch places (`.drops`) do the same.
+
+Visitors who ask for less motion, save data, have JavaScript off or use a slow device see the still pictures in `img/metal/` instead. Their name is the shape's number, then `-l` for the left side and `-m` for phones.
 
 ## Add a real client to the portfolio
 
@@ -49,7 +67,7 @@ Visitors who ask for less motion, save data, have JavaScript off or use a slow d
 
 ## Assistant
 
-`api/chat.js` answers the "Vos questions" field. It needs one key in Vercel (Project, Settings, Environment Variables): `AI_API_KEY`, from OpenAI or Google Gemini. Without a key, visitors are sent to WhatsApp.
+`api/chat.js` answers the "Vos questions" field. It needs one key in Vercel (Project, Settings, Environment Variables): `AI_API_KEY`, from OpenAI or Google Gemini. Without a key, visitors are sent to WhatsApp. It reads `api/facts.json`, which the build writes without the amounts: it cannot give a price, it offers to send the price list.
 
 ## Fonts
 

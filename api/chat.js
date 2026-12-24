@@ -5,11 +5,12 @@
  * The AI key comes from an environment variable (OPENAI_API_KEY, AI_API_KEY or
  * GEMINI_API_KEY). Never write a key in this file or in the pages.
  *
- * Everything it knows comes from data/offer.json, so changing a price there
- * changes the site and the assistant together.
+ * Everything it knows is in facts.json, which scripts/build.mjs writes from
+ * data/offer.json without the amounts: the assistant cannot give a price, it
+ * sends the visitor to WhatsApp for the price list.
  */
 
-const offer = require('../data/offer.json');
+const facts = require('./facts.json');
 
 const PHONE = '+216 50 375 715';
 const EMAIL = 'contact@hcagency.tn';
@@ -31,14 +32,9 @@ function isRateLimited(ip) {
 const clean = s => s.replace(/<[^>]*>/g, '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
 
 // ---------- What the assistant knows ----------
-function priceLine(x, l) {
-  const fr = l === 'fr', t = x[l], per = x.monthly === true ? (fr ? ' par mois' : ' a month') : '';
-  const price = x.launch ?? x.price;
-  const parts = [`- ${t.name}: ${price == null ? (fr ? 'sur devis' : 'on quote') : price + ' DT' + per}`];
-  if (x.then) parts.push(fr ? `${x.then} DT${per} après les cinq premiers clients` : `${x.then} DT${per} after the first five clients`);
-  if (x.year) parts.push(fr ? `ou ${x.year} DT par an` : `or ${x.year} DT a year`);
-  if (typeof x.monthly === 'number') parts.push(fr ? `puis ${x.monthly} DT par mois` : `then ${x.monthly} DT a month`);
-  if (x.separate) parts.push(fr ? `au lieu de ${x.separate} DT séparément` : `instead of ${x.separate} DT separately`);
+function line(x, l) {
+  const fr = l === 'fr', t = x[l], parts = [`- ${t.name}`];
+  if (x.monthly) parts.push(fr ? 'service mensuel' : 'monthly service');
   if (x.days) parts.push(fr ? `livré en ${x.days} jours` : `delivered in ${x.days} days`);
   if (x.orderBy) parts.push(fr ? `à commander avant le ${x.orderBy}` : `order before ${x.orderBy}`);
   const detail = (t.items && t.items.join(' ; ')) || t.short || t.note || '';
@@ -46,16 +42,15 @@ function priceLine(x, l) {
 }
 
 function instructions(l) {
-  const fr = l === 'fr', list = k => offer[k].map(x => priceLine(x, l)).join('\n');
-  const free = Math.max(0, offer.launchPlaces - (offer.launchTaken || 0));
+  const fr = l === 'fr', list = k => facts[k].map(x => line(x, l)).join('\n');
   return `You are the assistant on the website of HC Agency, a small studio in Tunis (Tunisia) for branding, websites and digital marketing. It works with any business; restaurants and cafés come first.
 Today is ${new Date().toISOString().slice(0, 10)}.
 
 HOW TO ANSWER
 - Answer in ${fr ? 'French' : 'English'}, unless the visitor writes in another language: then use theirs.
 - Two to five short sentences, plain text, no Markdown, no links, no emoji.
-- Use only the facts below. Never invent a price, a discount, a deadline, a client or a result.
-- When the visitor asks for several services, add up the launch prices and say what is paid once and what is paid each month. Mention a pack if it is cheaper.
+- Use only the facts below. Never invent a discount, a deadline, a client or a result.
+- You do not know the prices. When asked how much something costs, say that every service has a fixed price, that the full price list is sent on WhatsApp within 24 hours, and give WhatsApp ${PHONE}. Never give, guess or compare an amount, even if the visitor suggests one.
 - If the answer is not below, say so and give WhatsApp ${PHONE}.
 - Only talk about HC Agency and its services. If asked for something else, say in one sentence that you only answer questions about HC Agency.
 - You cannot take orders or promise a date. End with WhatsApp ${PHONE} when the visitor seems ready to start.
@@ -63,7 +58,7 @@ HOW TO ANSWER
 
 FACTS
 - Contact: WhatsApp ${PHONE}, ${EMAIL}. A reply within 24 hours, Monday to Saturday. One-page quote before any order.
-- The prices below are launch prices for the first ${offer.launchPlaces} clients (${free} places left), in exchange for an honest review and the right to show the work.
+- The first five clients pay a launch price, about a third less, in exchange for an honest review and the right to show the work (${Math.max(0, facts.free)} places left).
 - HC Agency is new. The brands in its portfolio (ORÉYA, FRESQ, August, Lumière, Nõva and eight demonstration businesses) are invented, never clients.
 - Not offered: mobile apps, management software, patient records, videos or reels, printing (a printer does it, paid directly), answering customers' messages.
 - Hosting and the domain name are part of Care. Three months of Care are included with the Professional and Premium sites.
@@ -80,14 +75,14 @@ ${list('care')}
 DIGITAL MARKETING
 ${list('marketing')}
 
-PACKS
+PACKS, cheaper than the same services one by one
 ${list('packs')}
 
 OPTIONS
 ${list('options')}
 
 RULES
-${offer.terms[l].map(t => '- ' + t).join('\n')}`;
+${facts.terms[l].map(t => '- ' + t).join('\n')}`;
 }
 
 // ---------- The two providers ----------

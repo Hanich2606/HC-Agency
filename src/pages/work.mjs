@@ -1,14 +1,11 @@
 // The portfolio: an index, one page per project, and the eight demonstration
 // businesses. Every page says that the brands are invented.
-import { offer, money, perMonth, waButton, img } from '../lib.mjs';
+import { waButton, img } from '../lib.mjs';
 import { routes, shell, closing } from '../shell.mjs';
 import { PROJECTS, EIGHT, workGrid } from '../blocks.mjs';
 import { pageTop, logoWall } from '../parts.mjs';
 import { still } from '../stage.mjs';
 import { TABLES } from '../tables.mjs';
-
-const p = id => [...offer.brand, ...offer.sites, ...offer.marketing, ...offer.options].find(x => x.id === id);
-const once = (l, ...ids) => money(ids.reduce((n, id) => n + (p(id).launch ?? p(id).price), 0), l);
 
 const T = {
   fr: {
@@ -44,7 +41,7 @@ ${closing(l)}` });
 
 // What each project had to solve, and what we chose.
 const CASES = {
-  oreya: { second: ['/img/work/oreya-logos', 1400, 1400], cost: l => `${once(l, 'identite', 'emballage')}`,
+  oreya: { second: ['/img/work/oreya-logos', 1400, 1400],
     fr: { trade: 'Soins naturels pour les cheveux', work: 'Logo, identité, emballage, cartes', costNote: 'Identité complète et un emballage',
       lead: 'Une marque de soins inspirée de la Méditerranée. Elle devait tenir aussi bien sur une petite étiquette que sur un grand sac.',
       alt2: 'Les versions du logo ORÉYA : monogramme, lettre seule et nom complet.',
@@ -57,20 +54,20 @@ const CASES = {
       text: [['Two letters that hold together', 'The O and the R form a monogram. It signs the corner of a box, a sheet of tissue paper or a profile photo, where the full name would be too small to read.'],
              ['One colour, and paper', 'A muted gold on warm whites. No leaf, no drop of oil: the feel of the paper is enough to say “natural”.'],
              ['Five pieces, one hand', 'Bag, box, business card, tag and tissue paper were designed together. On the same table, they recognise each other.']] } },
-  fresq: { second: ['/img/work/fresq-logos', 1400, 1400], cost: l => money(p('logo').launch, l), plus: l => perMonth(p('posts8').launch, l),
-    fr: { trade: 'Bar à jus', work: 'Logo et posts', costNote: 'Le logo, puis les posts à',
+  fresq: { second: ['/img/work/fresq-logos', 1400, 1400],
+    fr: { trade: 'Bar à jus', work: 'Logo et posts', costNote: 'Le logo, puis 8 posts par mois',
       lead: 'Un bar à jus. Le logo devait se reconnaître sur un gobelet, de loin et en une seule couleur.',
       alt2: 'Les versions du logo FRESQ : complet, mot seul, lettre seule et orange.',
       text: [['Le Q est une orange', 'La tranche d’orange prend la place du Q. Seule, elle devient la photo de profil, l’autocollant ou le tampon de la carte de fidélité.'],
              ['Quatre versions, quatre usages', 'Le logo complet pour l’enseigne, le mot seul pour le ticket, la lettre pour les petits formats et l’orange pour les réseaux.'],
              ['Des posts pour les jours sans photo', 'Trois mots, deux oranges, un fond uni. Ce genre de post se prépare à l’avance et remplit la page quand il n’y a rien à photographier.']] },
-    en: { trade: 'Juice bar', work: 'Logo and posts', costNote: 'The logo, then posts at',
+    en: { trade: 'Juice bar', work: 'Logo and posts', costNote: 'The logo, then 8 posts a month',
       lead: 'A juice bar. The logo had to be recognised on a cup, from a distance and in a single colour.',
       alt2: 'The versions of the FRESQ logo: full, word only, letter only and orange.',
       text: [['The Q is an orange', 'A slice of orange takes the place of the Q. On its own it becomes the profile photo, the sticker or the loyalty card stamp.'],
              ['Four versions, four uses', 'The full logo for the shopfront, the word for the receipt, the letter for small sizes and the orange for social media.'],
              ['Posts for days without a photo', 'Three words, two oranges, a plain background. This kind of post is prepared in advance and fills the page when there is nothing to photograph.']] } },
-  august: { second: ['/img/work/august-2', 1600, 870], cost: l => once(l, 'professionnel'),
+  august: { second: ['/img/work/august-2', 1600, 870],
     fr: { trade: 'Restaurant de quartier', work: 'Site web, menu, réservation', costNote: 'Site Professionnel',
       lead: 'Un restaurant de quartier qui change de carte chaque semaine. Le site devait donner envie de réserver avant même de lire le menu.',
       alt2: 'Le formulaire de réservation du site August, avec la date, l’heure et le nombre de personnes.',
@@ -83,7 +80,7 @@ const CASES = {
       text: [['A photo that lets you in', 'The dining room fills the screen, with two buttons: book or read the menu. Everything else can wait.'],
              ['A menu that is written, not photographed', 'Five groups of dishes, aligned prices, marks for vegetarian, gluten-free or spicy dishes. It is text, so Google reads it too.'],
              ['Booking without a phone call', 'Name, date, time, number of guests. In this demonstration the request goes nowhere. For a client, it lands on WhatsApp or by email.']] } },
-  lumiere: { second: ['/img/work/lumiere-2', 1600, 870], cost: l => once(l, 'professionnel', 'page'),
+  lumiere: { second: ['/img/work/lumiere-2', 1600, 870],
     fr: { trade: 'Cuisine au feu de bois', work: 'Site web de six pages', costNote: 'Site Professionnel et une page de plus',
       lead: 'Une cuisine au feu de bois, un décor sombre et une seule couleur : le doré des braises.',
       alt2: 'La page du site Lumière qui raconte la soirée, de l’accueil au dessert.',
@@ -96,7 +93,7 @@ const CASES = {
       text: [['Mood before the list', 'The near-black background leaves the light to the dishes. Gold is kept for what you can tap: book, see the menu.'],
              ['The first question, first', '“Open tonight, 5 pm to 11 pm” is the first line of the site, next to the phone number. Nobody has to look for it.'],
              ['Six pages, one button', 'Story, menu, evening, gallery, address: wherever you are, the booking button stays at the top of the screen.']] } },
-  nova: { second: ['/img/work/nova-2', 1600, 870], cost: l => once(l, 'premium'),
+  nova: { second: ['/img/work/nova-2', 1600, 870],
     fr: { trade: 'Restaurant de saison', work: 'Site web en deux langues', costNote: 'Site Premium',
       lead: 'Un restaurant qui reçoit autant d’habitués que de voyageurs. Son site parle français et anglais.',
       alt2: 'La page du site Nõva qui présente la cuisine, la technique et l’accueil.',
@@ -125,7 +122,7 @@ export const project = slug => l => {
     : img(x.img + '.webp', x[l].alt, x.w, x.h, { small: x.img + '-s.webp', sizes: '(max-width: 1440px) 92vw, 1312px', lazy: false })}</div></div>
 <section class="sec case-t"><div class="wrap">
   <dl><div><dt>${t.client}</dt><dd>${t.none}</dd></div><div><dt>${t.trade}</dt><dd>${k.trade}</dd></div><div><dt>${t.work}</dt><dd>${k.work}</dd></div>
-  <div><dt>${t.cost}</dt><dd><b>${c.cost(l)}</b>${k.costNote}${c.plus ? ` ${c.plus(l)}` : ''}</dd></div></dl>
+  <div><dt>${t.cost}</dt><dd>${k.costNote}</dd></div></dl>
   <div class="case-r">${k.text.map(([h, q]) => `<h2>${h}</h2><p>${q}</p>`).join('')}
     <div class="acts">${x.live ? `<a class="btn" href="${x.live}" target="_blank" rel="noopener">${t.live}</a>` : ''}${waButton(t.want, t.msg(n), x.live ? 'btn ghost' : 'btn')}</div>${x.live ? `<p class="small">${t.liveNote}</p>` : ''}
   </div>

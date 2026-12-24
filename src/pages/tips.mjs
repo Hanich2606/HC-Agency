@@ -1,11 +1,10 @@
 // Advice pages, in French only: written for shop owners in Tunisia, with sources.
-import { SITE, img, money } from '../lib.mjs';
+import { SITE, img, wa, esc } from '../lib.mjs';
 import { routes, shell, closing } from '../shell.mjs';
-import { find } from '../blocks.mjs';
+import { find, time } from '../blocks.mjs';
 import { pageTop } from '../parts.mjs';
 
 const DATE = '2026-12-24', DATE_FR = '24 décembre 2026';
-const dt = id => money(find(id).launch, 'fr');
 const src = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
 const table = (label, head, rows) => `<div class="tbl" role="region" aria-label="${label}" tabindex="0"><table><thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
@@ -56,7 +55,7 @@ ${table('Prix des sites web en Tunisie', ['Source', 'Site de présentation', 'Bo
 <h2>Quand un site ne sert à rien</h2>
 <p>Si personne ne trouve votre fiche Google, commencez par elle. Si votre menu change tous les jours et que vos clients sont déjà sur Instagram, un site peut attendre. Un site utile répond à une question que l’on vous pose souvent : les prix, les horaires, « avez-vous une table ce soir ? ».</p>
 <h2>Et chez nous</h2>
-<p>Nos sites coûtent ${dt('essentiel')}, ${dt('professionnel')} ou ${dt('premium')} au lancement. C’est dans le bas du marché, parce que nous démarrons. Les prix monteront après cinq clients, et <a href="/tarifs">la page des tarifs</a> montre déjà de combien.</p>`
+<p>Nos trois formules ont un prix fixe, dans le bas de ces fourchettes, parce que nous démarrons. <a href="${esc(wa('Bonjour HC Agency, je voudrais recevoir vos tarifs pour un site web. Mon commerce : '))}" target="_blank" rel="noopener">Demandez nos tarifs sur WhatsApp</a> : vous les recevez sous 24 h, avec ce qui est compris et le prix de la deuxième année.</p>`
   },
   {
     slug: 'menu-qr-pdf-ou-page-web', photo: 'cafe', alt: 'Un café, des makrouds et un menu posé sur la table.', min: 4,
@@ -113,7 +112,7 @@ const article = a => shell({ l: 'fr', key: 'tips', path: url(a), title: `${a.tab
   <div class="wrap paper"><h1>${a.title}</h1><p class="lead">${a.short}</p><p class="small">HC Agency, ${DATE_FR}. ${a.min} minutes de lecture.</p></div>
   <div class="wrap"><div class="post-i">${img(`/img/tables/${a.photo}.webp`, a.alt, 1536, 1024, { lazy: false })}</div></div>
   <div class="wrap paper"><div class="prose">${a.body()}</div>
-  <a class="set" href="${a.offer[3]}"><strong>${a.offer[1]}</strong><b>${dt(a.offer[0])}${find(a.offer[0]).monthly ? ' par mois' : ''}</b><span>${a.offer[2][0].toUpperCase() + a.offer[2].slice(1)}.</span></a></div>
+  <a class="set" href="${a.offer[3]}"><strong>${a.offer[1]}</strong><b>${time(find(a.offer[0]), 'fr')}</b><span>${a.offer[2][0].toUpperCase() + a.offer[2].slice(1)}.</span></a></div>
 </article>
 <section class="sec tight"><div class="wrap"><h2>À lire aussi.</h2><ul class="also">${ARTICLES.filter(b => b !== a).map(b => `<li><a href="${url(b)}"><strong>${b.title}</strong><span>${b.short}</span></a></li>`).join('')}</ul></div></section>
 ${closing('fr')}`,

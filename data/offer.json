@@ -3,6 +3,7 @@
   "currency": "DT",
   "launchPlaces": 5,
   "launchTaken": 0,
+  "listCode": "hc27",
   "brand": [
     {
       "id": "logo",
@@ -378,7 +379,7 @@
           "Deux visuels et deux textes à comparer",
           "Le ciblage autour de chez vous",
           "Le suivi pendant 14 jours, puis un bilan d’une page",
-          "Budget payé directement à Meta, par vous : 150 DT conseillés pour commencer"
+          "Budget payé directement à Meta, par vous"
         ]
       },
       "en": {
@@ -389,7 +390,7 @@
           "Two visuals and two texts to compare",
           "Targeting around your business",
           "Follow-up for 14 days, then a one-page summary",
-          "Budget paid straight to Meta, by you: 150 DT is a good start"
+          "Budget paid straight to Meta, by you"
         ]
       }
     },
@@ -537,11 +538,11 @@
       "price": 200,
       "fr": {
         "name": "Langue supplémentaire",
-        "note": "100 DT avec l’Essentiel"
+        "priceNote": "100 DT avec l’Essentiel"
       },
       "en": {
         "name": "Extra language",
-        "note": "100 DT with Essential"
+        "priceNote": "100 DT with Essential"
       }
     },
     {

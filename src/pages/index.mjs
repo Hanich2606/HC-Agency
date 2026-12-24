@@ -15,9 +15,9 @@ const under = (key, slug, fn) => ['fr', 'en'].filter(l => routes[key][l]).map(l 
 
 export const pages = () => [
   ...both('home', home), ...both('branding', branding), ...both('sites', sites), ...both('marketing', marketing), ...both('food', food),
-  ...both('pricing', pricing),
   ...folder('work', work), ...caseSlugs.flatMap(s => under('work', () => s, project(s))), ...under('work', l => EIGHT[l].slug, eight),
   ...folder('tips', tips), ...tipPages(),
   ...both('about', about), ...both('contact', contact), ...both('legal', legal), ...both('terms', terms),
+  ...both('pricing', pricing).map(p => ({ ...p, index: false })),   // private: opened from the link Hani sends
   { path: '/404', file: '404.html', html: notFound(), index: false }
 ];
