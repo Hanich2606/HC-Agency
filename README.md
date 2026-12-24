@@ -38,7 +38,7 @@ https://hcagency.tn/tarifs-hc27?pour=El+Mida&liste=menu,google
 
 To close the old link and open a new one, change `listCode` in `data/offer.json` and build again.
 
-This repository holds the prices too. Keep it private on GitHub if they must stay private.
+This repository is public and holds the prices too, so a developer who looks for it can read them. Before making it private, know that Vercel's free plan then only deploys commits whose author owns the Vercel account.
 
 ## The liquid metal
 
