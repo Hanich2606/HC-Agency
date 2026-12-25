@@ -476,7 +476,9 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--blue); outl
 .case-r h2 { font-size: clamp(1.7rem, 2.5vw, 2.35rem); line-height: 1.08; }
 .case-r h2 + p { margin: 14px 0 clamp(32px, 3.6vw, 52px); font-size: 1.1875rem; line-height: 1.52; max-width: 58ch; }
 .case-r .small { margin-top: 14px; }
-.next { display: block; text-decoration: none; margin-top: clamp(60px, 8vw, 120px); padding-block: clamp(40px, 5vw, 76px); border-block: 1px solid var(--line); }
+/* The space above belongs to the block before it, which is black: as a margin it let the metal show through. */
+main > .wrap:has(+ .next) { padding-bottom: clamp(60px, 8vw, 120px); }
+.next { display: block; text-decoration: none; padding-block: clamp(40px, 5vw, 76px); border-block: 1px solid var(--line); }
 .next .wrap { display: block; }
 .next small, .next .wrap > span { display: block; font-size: 1.0625rem; color: var(--mute); }
 .next strong { display: block; font-size: clamp(2.8rem, 7vw, 6.6rem); font-weight: 400; letter-spacing: -.056em; line-height: 1.04; color: var(--white); transition: transform .5s var(--ease); }
