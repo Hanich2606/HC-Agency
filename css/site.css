@@ -171,6 +171,8 @@ main > :not([data-form]):first-child { box-shadow: -50vw 0 0 #000, 50vw 0 0 #000
 main > [data-form] + :not([data-form])::before, main > :not([data-form]):has(+ [data-form])::after, .foot::before { content: ''; position: absolute; left: 0; right: 0; height: clamp(90px, 20vh, 220px); pointer-events: none; }
 main > [data-form] + :not([data-form])::before, .foot::before { bottom: calc(100% - 1px); background: linear-gradient(rgba(0, 0, 0, 0), #000); }
 main > :not([data-form]):has(+ [data-form])::after { top: calc(100% - 1px); background: linear-gradient(#000, rgba(0, 0, 0, 0)); }
+/* A column placed straight in the page still fills the window, so that its fades reach both edges on a wide screen. */
+main > .wrap { max-width: none; padding-inline: max(var(--gut), calc(50% - 656px)); }
 
 .hero, .step, .page-top[data-form] { display: grid; align-items: center; min-height: 100vh; min-height: 100svh; padding-block: calc(var(--top) + 20px) 60px; }
 .hero .wrap, .step .wrap, .page-top .wrap { width: 100%; }
@@ -417,7 +419,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--blue); outl
 .carte-end { margin-top: 30px; }
 
 /* ---------- Price list and bill ---------- */
-.jump { display: flex; gap: 8px; flex-wrap: wrap; }
+.jump { position: relative; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; }
 .jump a { color: var(--white); font-weight: 500; text-decoration: none; padding: 10px 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); transition: background .2s; }
 .jump a:hover { background: rgba(255, 255, 255, .1); }
 .list { padding-block: clamp(36px, 4.4vw, 66px) clamp(20px, 3vw, 44px); }
