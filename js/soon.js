@@ -7,7 +7,7 @@
 (() => {
   const root = document.documentElement, box = document.querySelector('.fluid');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
-  const still = () => { root.classList.remove('js', 'live'); };   // the page as it is without this file
+  const still = () => { root.classList.remove('js', 'try', 'live'); };   // the page as it is without this file
   if (calm) return still();
 
   // ---------- Motion ----------
@@ -334,6 +334,7 @@ void main(){ vec2 a=(uv-.5)*uSpan/uOld+.5, i=step(abs(a-.5),vec2(.5)); o=exact(u
 
     // ---------- The opening ----------
     // A stream runs along each line of words and fills its letters, and the bars of the logo rise. Then the tide comes.
+    let trying = true;                                   // the rehearsal in the dark before it, see "How many points"
     const OPEN = .35, RUN = place.two ? 1.25 : 1.5, DONE = OPEN + RUN + (place.two ? .5 : 0), fill = [-9, -9]; tide.next = DONE - .75;
     const opening = dt => {
       own.forEach((h, n) => {
@@ -346,7 +347,7 @@ void main(){ vec2 a=(uv-.5)*uSpan/uOld+.5, i=step(abs(a-.5),vec2(.5)); o=exact(u
       });
     };
     // How far each part of the logo has risen: the left bar, the middle one, the arm between them, the right bar.
-    const risen = () => [[0, 1.15], [.14, 1], [.62, .6], [.28, 1.15]].map(([from, long]) => { const k = clamp((t - DONE + .85 - from) / long); return k * k * (6 - 8 * k + 3 * k * k); });
+    const risen = () => trying ? [1, 1, 1, 1] : [[0, 1.15], [.14, 1], [.62, .6], [.28, 1.15]].map(([from, long]) => { const k = clamp((t - DONE + .85 - from) / long); return k * k * (6 - 8 * k + 3 * k * k); });
 
     // ---------- The logo ----------
     const wob = { x: 0, v: 0 }, jelly = { x: 0, v: 0 }, hit = { x: 0, y: 0, age: 9 }, pull = { x: 0, y: 0, z: 0, press: false }, lean = { x: 0, y: 0, z: 0 }, phase = [rand(0, 6), rand(0, 6), rand(0, 6), rand(0, 6)], turned = new Float32Array(9);
@@ -392,8 +393,9 @@ void main(){ vec2 a=(uv-.5)*uSpan/uOld+.5, i=step(abs(a-.5),vec2(.5)); o=exact(u
       pass(P.SKIN, N, { ...q, uV: V.a, uH: H.a, uF: F.a, uS: S.a, uD: FINE, uAge: age, uWave: wave, uBend: [.10, .035, t * .21, t * .17] });
       const light = { ...q, uN: N, uGlow: glow.a, uDot: 1 / (FINE * U * k), uCalm: late }, blur = (from, to, by, keep) => { pass(P.BLUR, glow.b, { ...q, uA: from, uWay: [by / glow.b.w, 0], uKeep: 1 }); pass(P.BLUR, to, { ...q, uA: glow.b, uWay: [0, by / glow.b.h], uKeep: keep }); };
       pass(P.DRAW, near1.b, { ...light, uGlow: near1.a, uWide: 1, uDot: 5 / (FINE * U) }); blur(near1.b, near1.a, .7, 1); blur(near1.a, glow.a, 2.4, .30);
+      const plain = trying ? gl.CONSTANT_ALPHA : gl.ONE; if (trying) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, .0019); gl.blendFunc(plain, gl.ZERO); }   // the rehearsal draws all of it, but black
       pass(P.DRAW, null, { ...light, uWide: 0 });
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.BLEND); gl.blendFunc(plain, gl.ONE_MINUS_SRC_ALPHA);
       const CUTS = [[.400, 5.965], [6.976, 4.136]], M = .16, mid = [vw / 2];
       place.words.forEach((w, i) => {                      // each word in its own strip
         const [x, wide] = CUTS[i], u = w.w / wide, part = [Math.round((w.l - M * u) * k), Math.round((vh - w.b - M * u) * k), Math.round((wide + 2 * M) * u * k), Math.round((w.h + 2 * M * u) * k)];
@@ -408,39 +410,53 @@ void main(){ vec2 a=(uv-.5)*uSpan/uOld+.5, i=step(abs(a-.5),vec2(.5)); o=exact(u
       gl.disable(gl.BLEND);
     };
 
-    // Draw fewer points when frames keep coming late. As long as that never happened, try a few more now and then, up to
-    // the real pixels of the screen. If fewer points don't help, the browser itself holds the frames back (to save a
-    // battery, say): the picture gets all its points again and keeps them.
-    let slow = 0, count = 0, first = 0, tries = 0, full = 0, done = false, before = 0, shown = false, raf = 0;
-    const stop = () => { cancelAnimationFrame(raf); canvas.remove(); still(); }, size = () => Math.min(budget, canvas.width * canvas.height), set = v => { budget = Math.min(v, most); stale = true; };
+    // ---------- How many points ----------
+    // More points make the metal sharper and take more time. Only real pictures show how many a machine can draw: in a short
+    // test, a graphics card that was asleep looks many times slower than it is. So the page first rehearses in the dark, with
+    // the tank full and all letters standing, the most work there can be, until its pictures come on time. Later, pictures that
+    // keep coming late ask for fewer points, and some seconds on time allow more again, up to the real pixels of the screen.
+    let limit = 18.2, usual = 16, before = 0, raf = 0, times = [], time = 0, count = 0, bad = 0, good = 0, wait = 10, cuts = 0, first = 0, full = 0, began = 0, awake = false, fresh = true, grew = false;
+    const stop = () => { cancelAnimationFrame(raf); canvas.remove(); still(); }, size = () => Math.min(budget, canvas.width * canvas.height), least = () => clamp(300e3, vw * vh * .2, vw * vh * .4);
+    const set = v => { budget = clamp(v, least(), most); stale = fresh = true; bad = good = 0; };
+    // How long this picture took, with the graphics card's work: reading a point back waits for all of it.
+    const spent = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - began; };
+    // The pictures come late: fewer points. Where the work is short or fewer points don't help, something else holds the pictures
+    // back (a browser that saves the battery, say), and all points stay. Says whether the page can go on like this.
+    const fewer = mean => {
+      const here = size(), work = spent(); if (!cuts++) { first = mean; full = here; }
+      const held = work < 13 || cuts > (trying ? 1 : 2) && mean > first * .92;
+      if (!held && !awake) { awake = true; cuts = 0; return false; }                              // the card may just have woken up: once more with as many
+      if (!held && here > least() * 1.02) { set(here * clamp(15 / mean, .35, .8)); return false; }
+      if (mean > 45 && work > 30) { stop(); return false; }
+      limit = mean * 1.25; cuts = 0; if (held && full > here) set(full); return true;
+    };
+    const flood = (all, v) => all.flatMap(x => [x.a, x.b]).forEach(y => { gl.bindFramebuffer(gl.FRAMEBUFFER, y.b); gl.clearColor(v, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); });
+    const begin = () => { trying = false; awake = true; flood([V, F, S, H, Pr, B, near1, glow], 0); fill.fill(-9); t = cuts = 0; root.classList.add('live'); };
+    const rehearse = ms => {
+      times.push(ms); const n = times.length - 3, sum = list => list.reduce((a, b) => a + b);      // the first three say nothing
+      if (times.filter(v => v > 250).length > 3) return spent() > 100 ? stop() : begin();         // hardly any pictures: this is far too slow, or the browser rests because nobody looks
+      if (n < 4 || n < 12 && sum(times) < 350) return;
+      const some = times.slice(3).sort((a, b) => a - b).slice(0, Math.ceil(n * .8)), mean = sum(some) / some.length;
+      times = []; before = 0; usual = 16; if (mean <= limit || fewer(mean)) begin();
+    };
     const pace = ms => {
-      if (++count > 10 && ms < 400) slow = slow ? slow * .95 + ms * .05 : ms;
-      if (done || count < 71) return;
-      if (slow > 20.5) {
-        if (!tries++) { first = slow; full = size(); }
-        if (tries > 3 && slow > first * .93) { done = true; set(full); } else if (size() * .75 < Math.min(300e3, vw * vh * .4)) { done = true; stop(); } else set(size() * .75);
-      } else if (!tries && count > 240 && slow < 17.3) { if (budget >= most || canvas.width >= vw * Math.min(devicePixelRatio, 2) - 1) done = true; else set(size() * 1.3); }
-      else return;
-      count = slow = 0;
+      if (ms > 400) return; time += ms; count++; if (time < 1000) return;                         // longer: the page was hidden
+      const mean = time / count; time = count = 0;
+      if (fresh) fresh = false;                          // the second after a change says nothing
+      else if (mean > limit) { good = 0; if (++bad > 1) { if (grew) { wait *= 3; grew = false; } bad = 0; fewer(mean); } }
+      else {
+        bad = cuts = 0; if (mean > 17.4) return; limit = 18.2;
+        if (++good >= (mean < 12 ? 2 : wait) && budget < most && canvas.width < vw * Math.min(devicePixelRatio, 2) - 1) { grew = true; set(size() * clamp(15 / mean, 1.3, 3)); }
+      }
     };
-    // How fast is this machine? Fill the tank, take a step and draw a small picture, wait for it, and choose the size from that.
-    const trial = () => {
-      const dot = new Uint8Array(4), wait = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot); return performance.now(); };
-      const fill = v => [F, H].forEach(x => [x.a, x.b].forEach(y => { gl.bindFramebuffer(gl.FRAMEBUFFER, y.b); gl.clearColor(v, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }));
-      budget = 480e3; resize(); fill(1); step(1e-4); paint(); const a = wait(), empty = wait() - a; for (let i = 0; i < 4; i++) step(1e-4); const b = wait(); paint(); paint(); paint(); const c = wait(); fill(0);
-      return [(b - a - 2 * empty) / 4, Math.max(.05, (c - b - empty) / 3 / (canvas.width * canvas.height) * 1e6)];      // one step, and a million points
-    };
-    const [once, each] = trial(); if (once > 9 || (10 - once) / each * 1e6 < Math.min(240e3, vw * vh * .35)) return stop();
-    budget = Math.max(480e3, Math.min(most, (10 - once) / each * 1e6)); stale = true;
     const frame = now => {
-      raf = requestAnimationFrame(frame);
-      const ms = now - before; before = now;
+      raf = requestAnimationFrame(frame); began = performance.now();
+      const ms = before ? now - before : 16; before = now; usual += (Math.min(ms, 100) - usual) * .1;
       if (stale) { resize(); stale = false; }
-      const dt = Math.min(.05, ms / 1000 || .016), n = dt > .0215 ? dt > .036 ? 3 : 2 : 1;
-      for (let i = 0; i < n; i++) step(dt / n);
+      const n = (trying ? ms : usual) > 25 ? 2 : 1, dt = trying ? 1e-4 : Math.min(ms / 1000 || .016, n * .0215) / n;       // one late picture isn't made up for: that would make the next one late too
+      for (let i = 0; i < n; i++) step(dt);
       paint();
-      if (!shown) { shown = true; box.append(canvas); root.classList.add('live'); }
-      pace(ms);
+      (trying ? rehearse : pace)(ms);
     };
 
     addEventListener('resize', () => { stale = true; });
@@ -458,6 +474,7 @@ void main(){ vec2 a=(uv-.5)*uSpan/uOld+.5, i=step(abs(a-.5),vec2(.5)); o=exact(u
     addEventListener('pointercancel', () => { visitor.on = mouse.on = pull.press = false; });
     root.addEventListener('pointerleave', () => { visitor.on = mouse.on = pull.press = false; tilt.tx = tilt.ty = 0; });
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); });
+    root.classList.add('try'); box.append(canvas); flood([F, H], 1); fill.fill(9);
     raf = requestAnimationFrame(frame);
   };
 

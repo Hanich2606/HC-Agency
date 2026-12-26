@@ -28,9 +28,9 @@ html, body { height: 100%; margin: 0; background: #000; overflow: hidden; oversc
 }
 
 /* The metal takes the place of the pictures, and the name is uncovered from left to right.
-   Where it does not come within some seconds, the pictures show themselves. */
+   Where it does not come within some seconds, the pictures show themselves, except while it rehearses in the dark (try). */
 .js .mark, .js .name, .js .words img { opacity: 0; animation: wait .8s 7s forwards; }
-.live .mark, .live .words img { animation: none; }
+.try .mark, .try .name, .try .words img { animation: none; }
 @keyframes wait { to { opacity: 1; } }
 .live .name { opacity: 1; animation: uncover 1.5s 1.5s cubic-bezier(.4, 0, .2, 1) forwards; -webkit-mask: linear-gradient(100deg, #000 40%, transparent 60%) 100% 0 / 260% 100%; mask: linear-gradient(100deg, #000 40%, transparent 60%) 100% 0 / 260% 100%; }
 @keyframes uncover { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
