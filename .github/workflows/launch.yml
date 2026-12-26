@@ -1,0 +1,42 @@
+# Opens the full site, or closes it again behind the coming soon page.
+# It starts with the "Run workflow" button on GitHub, or when data/launch.json changes.
+# The pages are built and committed here, and Vercel puts every commit on main online.
+name: Launch the site
+run-name: ${{ inputs.show && format('Show {0}', inputs.show) || 'data/launch.json changed' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      show:
+        description: What visitors see on hcagency.tn
+        type: choice
+        options:
+          - the full site
+          - the coming soon page
+  push:
+    branches: [main]
+    paths: [data/launch.json]
+
+permissions:
+  contents: write
+
+concurrency: launch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set the switch
+        if: inputs.show
+        run: |
+          printf '{\n  "comingSoon": %s\n}\n' "${{ inputs.show == 'the coming soon page' }}" > data/launch.json
+      - name: Build the pages
+        run: node scripts/build.mjs
+      - name: Put them online
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "The site already shows this."; exit 0; fi
+          if grep -q true data/launch.json; then what="Show the coming soon page"; else what="Launch: show the full site"; fi
+          git -c user.name="$GITHUB_ACTOR" -c user.email="$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.github.com" commit -m "$what"
+          git push

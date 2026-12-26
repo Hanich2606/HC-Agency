@@ -32,14 +32,14 @@ While `comingSoon` is `true` in `data/launch.json`, hcagency.tn only says "comin
 - Every other address leads to that page, with a temporary redirect that the build writes at the top of `vercel.json`.
 - These can still be opened by their link: the demonstrations in `demo/`, the private price list, the legal pages and terms. The last three have no menu meanwhile, because the pages it leads to are closed.
 
-On launch day, write `false` instead of `true`, build and publish:
+On launch day, open [Launch the site](https://github.com/Hanich2606/HC-Agency/actions/workflows/launch.yml) on GitHub, press "Run workflow", keep "the full site" and press the green button. About a minute later the full site is back, exactly as it was. The same button closes it again with "the coming soon page".
+
+The button (`.github/workflows/launch.yml`) writes the switch in `data/launch.json`, builds the pages and commits them. By hand it is the same: write `false` instead of `true`, then
 
 ```
 node scripts/build.mjs
 git add -A && git commit -m "Launch" && git push
 ```
-
-The full site then comes back exactly as it was. Writing `true` closes it again.
 
 The page itself is `src/pages/soon.mjs`, `css/soon.css` and `js/soon.js`. The liquid is a small simulation and not a film, so no two visits are the same. It measures the speed of the device first and draws fewer points on a slow one. Visitors who ask for less motion, save data, have JavaScript off or use a device that is too slow see the still pictures in `img/soon/`. `img/soon/word.webp` holds the shape of the letters, not a picture to look at.
 
