@@ -14,6 +14,7 @@ A static site in French and English. The pages at the root of this folder are ge
 | Colours, sizes, spacing, glass | the first lines of `css/site.css` |
 | The liquid metal and its light | `js/metal.js` |
 | The picture shown when a link is shared on WhatsApp | `img/og/`, one per main page and language |
+| The "coming soon" page, on or off | `comingSoon` in `data/launch.json` |
 
 Then:
 
@@ -23,6 +24,24 @@ node server.js           # opens the site on http://localhost:3000
 ```
 
 Commit the generated pages too: hosting has no build step.
+
+## Before the launch
+
+While `comingSoon` is `true` in `data/launch.json`, hcagency.tn only says "coming soon": the logo, the name and a liquid metal that comes, goes and follows the mouse. The whole site stays in this folder, untouched.
+
+- Every other address leads to that page, with a temporary redirect that the build writes at the top of `vercel.json`.
+- These can still be opened by their link: the demonstrations in `demo/`, the private price list, the legal pages and terms. The last three have no menu meanwhile, because the pages it leads to are closed.
+
+On launch day, write `false` instead of `true`, build and publish:
+
+```
+node scripts/build.mjs
+git add -A && git commit -m "Launch" && git push
+```
+
+The full site then comes back exactly as it was. Writing `true` closes it again.
+
+The page itself is `src/pages/soon.mjs`, `css/soon.css` and `js/soon.js`. The liquid is a small simulation and not a film, so no two visits are the same. It measures the speed of the device first and draws fewer points on a slow one. Visitors who ask for less motion, save data, have JavaScript off or use a device that is too slow see the still pictures in `img/soon/`. `img/soon/word.webp` holds the shape of the letters, not a picture to look at.
 
 ## The price list
 
@@ -53,7 +72,7 @@ This repository is public and holds the prices too, so a developer who looks for
 | 4 | Message | Contact |
 | 5 | Cup | Restaurants and cafés |
 
-The two colours of the light are written twice and must stay the same: `--g1` and `--g2` in `css/site.css`, `DEEP` and `SKY` in `js/metal.js`.
+The two colours of the light are written in three files and must stay the same: `--g1` and `--g2` in `css/site.css`, `DEEP` and `SKY` in `js/metal.js`, and all four in `js/soon.js` (`BLUE` and `CYAN` are the first two).
 
 The metal leans towards the mouse, dents under a press, and bursts then sets again on a click or a tap. The five drops of the launch places (`.drops`) do the same.
 

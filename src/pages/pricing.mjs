@@ -3,7 +3,7 @@
 // Ticking a line adds it to the bill, and the bill goes to WhatsApp as a message.
 // The address can carry the client's name and lines already ticked:
 //   ?pour=El+Mida&liste=menu,google
-import { offer, money, perMonth, waButton, esc, SITE } from '../lib.mjs';
+import { offer, closed, money, perMonth, waButton, esc, SITE } from '../lib.mjs';
 import { routes, shell, closing } from '../shell.mjs';
 import { places, faq } from '../blocks.mjs';
 import { pageTop } from '../parts.mjs';
@@ -70,7 +70,7 @@ export const pricing = l => {
   const body = `${pageTop(t.h1, t.lead, '', 0)}
 <div class="wrap"><nav class="jump" aria-label="${t.nav}">${t.groups.map(([k, n]) => `<a href="#g-${k}">${n}</a>`).join('')}</nav></div>
 <section class="list"><div class="wrap list-in">
-  <div class="list-l">${t.groups.map(([k, n, page]) => `<section class="pl" id="g-${k}" aria-labelledby="h-${k}"><div class="pl-h"><h2 id="h-${k}">${n}</h2>${page ? `<a class="more" href="${routes[page][l]}">${t.more}</a>` : `<p>${t.notes[k]}</p>`}</div><ul>${offer[k].map(x => line(x, l)).join('')}</ul></section>`).join('')}</div>
+  <div class="list-l">${t.groups.map(([k, n, page]) => `<section class="pl" id="g-${k}" aria-labelledby="h-${k}"><div class="pl-h"><h2 id="h-${k}">${n}</h2>${!page ? `<p>${t.notes[k]}</p>` : closed ? '' : `<a class="more" href="${routes[page][l]}">${t.more}</a>`}</div><ul>${offer[k].map(x => line(x, l)).join('')}</ul></section>`).join('')}</div>
   <aside class="bill glass" id="liste" data-l="${l}" data-wa="${SITE.wa}" data-sum="${t.sum}" data-pour="${esc(t.pour)}">
     <h2>${t.bill}</h2>
     <p class="bill-empty">${t.empty}</p>
@@ -82,7 +82,7 @@ export const pricing = l => {
 ${places(l, true)}
 <section class="sec"><div class="wrap split"><h2>${t.rulesH}</h2><ul class="no">${offer.terms[l].map(x => `<li>${x}</li>`).join('')}</ul></div></section>
 ${faq(l, t.faq, false)}
-${fr ? `<div class="wrap read"><a class="more" href="/conseils/combien-coute-un-site-web-en-tunisie">${t.guide}</a></div>` : ''}
+${fr && !closed ? `<div class="wrap read"><a class="more" href="/conseils/combien-coute-un-site-web-en-tunisie">${t.guide}</a></div>` : ''}
 ${closing(l)}`;
   return shell({ l, key: 'pricing', path: routes.pricing[l], title: t.title, desc: t.desc, body, hello: t.msg, noindex: true });
 };

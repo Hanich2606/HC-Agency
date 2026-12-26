@@ -1,5 +1,5 @@
 // Page shell: head, header, footer and the phone bar, in French and English.
-import { SITE, offer, asset, esc, waButton, wa, typo } from './lib.mjs';
+import { SITE, STAY, offer, asset, closed, esc, waButton, wa, typo } from './lib.mjs';
 import { waIcon } from './icons.mjs';
 
 export const routes = {
@@ -49,6 +49,7 @@ export const shell = ({ l, key, path, alt, title, desc, body, pieces = false, og
   const fr = l === 'fr' ? url : SITE.url + (other === '/' ? '' : other), en = l === 'en' ? url : SITE.url + other;
   const hi = hello ?? t.hello;
   const image = SITE.url + (og ?? `/img/og/${CARDS.includes(key) ? key : 'home'}-${l}.jpg`);
+  const alone = closed && STAY.includes(key);         // before the launch these pages have no menu, since the others can't be opened
   const item = ([k, n], pic = '') => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${pic}<span>${n}</span></a></li>`;
   const form = body.match(/data-form="(\d)"/)?.[1];   // the first shape the metal takes, on pages that show it
   const html = `<!doctype html>
@@ -88,11 +89,11 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="can
 <header class="top">
   <div class="bar glass lens">
     <a class="top-logo" href="${routes.home[l]}"><img src="/img/logo-white.svg" alt="${t.home}" width="96" height="32"></a>
-    <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span data-open="${t.menu}" data-close="${t.close}">${t.menu}</span><i></i></button>
+    ${alone ? '<span></span>' : `<button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span data-open="${t.menu}" data-close="${t.close}">${t.menu}</span><i></i></button>
     <nav class="nav" aria-label="${t.nav}">
       <ul>${[['home', t.start], ...t.links].map(([k, n]) => `<li><a href="${routes[k][l]}"${k === key ? ' aria-current="page"' : ''}>${n}</a></li>`).join('')}</ul>
-    </nav>
-    <div class="bar-end"><a class="lang" href="${other}" hreflang="${o}" lang="${o}" title="${t.other}">${o.toUpperCase()}</a>${waButton(t.wa, hi, 'btn sm top-wa')}</div>
+    </nav>`}
+    <div class="bar-end"><a class="lang" href="${other}" hreflang="${o}" lang="${o}" title="${t.other}">${o.toUpperCase()}</a>${waButton(t.wa, hi, 'btn sm top-wa')}</div>${alone ? '' : `
     <div class="sheet" id="menu">
       <nav aria-label="${t.nav}">
         <ul class="sheet-jobs">${t.links.slice(0, 3).map(([k, n], i) => item([k, k === 'marketing' ? t.short : n], `<img src="/img/metal/menu-${i + 1}.webp" alt="" width="144" height="144" loading="lazy" decoding="async">`)).join('')}</ul>
@@ -100,7 +101,7 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="can
         <ul class="sheet-more">${t.more.map(p => item(p)).join('')}</ul>
       </nav>
       <div class="sheet-end">${waButton(t.write, hi, 'btn')}<a class="sheet-lang" href="${other}" hreflang="${o}" lang="${o}" title="${t.other}">${o.toUpperCase()}</a></div>
-    </div>
+    </div>`}
   </div>
 </header>
 <main id="contenu" tabindex="-1">
@@ -108,9 +109,9 @@ ${body}
 </main>
 <footer class="foot">
   <div class="wrap foot-in">
-    <div class="foot-id"><img src="/img/logo-white.svg" alt="HC Agency" width="120" height="40"><p>${t.foot}</p></div>
+    <div class="foot-id"><img src="/img/logo-white.svg" alt="HC Agency" width="120" height="40"><p>${t.foot}</p></div>${alone ? '' : `
     <nav aria-label="${t.svc}"><h2>${t.svc}</h2><ul>${[...t.links.slice(0, 3), t.more[0]].map(([k, n]) => `<li><a href="${routes[k][l]}">${n}</a></li>`).join('')}</ul></nav>
-    <nav aria-label="${t.pages}"><h2>${t.pages}</h2><ul>${[...t.links.slice(3), ...t.more.slice(1)].map(([k, n]) => `<li><a href="${routes[k][l]}">${n}</a></li>`).join('')}</ul></nav>
+    <nav aria-label="${t.pages}"><h2>${t.pages}</h2><ul>${[...t.links.slice(3), ...t.more.slice(1)].map(([k, n]) => `<li><a href="${routes[k][l]}">${n}</a></li>`).join('')}</ul></nav>`}
     <div><h2>${t.talk}</h2><ul>
       <li><a href="${esc(wa(hi))}" target="_blank" rel="noopener">WhatsApp ${SITE.phone}</a></li>
       <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>

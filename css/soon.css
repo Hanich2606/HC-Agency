@@ -1,0 +1,36 @@
+/* The "coming soon" page: black, the metal, and nothing else. js/soon.js draws the
+   metal over the pictures of this page, which stay for browsers that can't. */
+
+:root { color-scheme: dark; --c: min(5.4vw, 8vh); }        /* the height of a capital letter: every size below follows it */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; background: #000; overflow: hidden; overscroll-behavior: none; }
+.fluid { position: fixed; inset: 0; background: #000 var(--wide) 50% 50% / cover no-repeat; touch-action: none; }
+.fluid canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.js .fluid { background-image: none; }
+
+.soon { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.soon h1, .soon p { margin: 0; display: flex; align-items: center; justify-content: center; }
+.soon h1 { --m: calc(var(--c) * 1.95); gap: calc(var(--m) * .247); }
+.soon img, .soon svg { display: block; flex: none; }
+.mark { width: var(--m); height: var(--m); }
+.name { height: calc(var(--m) * .5314); aspect-ratio: 87.4 / 26.31; fill: #fff; }
+.words { margin-top: calc(var(--c) * .86) !important; gap: calc(var(--c) * .40) calc(var(--c) * .611); }
+.words img { height: calc(var(--c) * 1.065); }
+.words img:first-child { width: calc(var(--c) * 5.965); }
+.words img:last-child { width: calc(var(--c) * 4.136); }
+
+/* Tall screens: two lines, larger */
+@media (max-aspect-ratio: 4/5) {
+  :root { --c: min(14.1vw, 7.6vh); }
+  .fluid { background-image: var(--tall); }
+  .soon h1 { --m: calc(var(--c) * 1.56); }
+  .words { flex-direction: column; margin-top: calc(var(--c) * .68) !important; }
+}
+
+/* The metal takes the place of the pictures, and the name is uncovered from left to right.
+   Where it does not come within some seconds, the pictures show themselves. */
+.js .mark, .js .name, .js .words img { opacity: 0; animation: wait .8s 7s forwards; }
+.live .mark, .live .words img { animation: none; }
+@keyframes wait { to { opacity: 1; } }
+.live .name { opacity: 1; animation: uncover 1.5s 1.5s cubic-bezier(.4, 0, .2, 1) forwards; -webkit-mask: linear-gradient(100deg, #000 40%, transparent 60%) 100% 0 / 260% 100%; mask: linear-gradient(100deg, #000 40%, transparent 60%) 100% 0 / 260% 100%; }
+@keyframes uncover { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }

@@ -6,6 +6,10 @@ import { waIcon } from './icons.mjs';
 const root = new URL('../', import.meta.url);
 export const offer = JSON.parse(readFileSync(new URL('data/offer.json', root), 'utf8'));
 
+// Before the launch the site only shows its "coming soon" page. These pages can still be opened by their address.
+export const closed = JSON.parse(readFileSync(new URL('data/launch.json', root), 'utf8')).comingSoon;
+export const STAY = ['pricing', 'legal', 'terms'];
+
 export const SITE = {
   url: 'https://hcagency.tn',
   email: 'contact@hcagency.tn',

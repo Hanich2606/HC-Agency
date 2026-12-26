@@ -2,6 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/:page((?!(?:demo|img|css|js|fonts|logo|api|\\.well-known)/|[\\w-]+\\.(?:svg|png|ico|txt|xml)$|tarifs-hc27$|en/pricing-hc27$|mentions-legales$|en/legal$|conditions$|en/terms$).+)", "destination": "/", "permanent": false },
     { "source": "/portfolio", "destination": "/realisations", "permanent": true },
     { "source": "/portfolio/:slug", "destination": "/realisations/:slug", "permanent": true },
     { "source": "/services", "destination": "/#s-branding", "permanent": true },
