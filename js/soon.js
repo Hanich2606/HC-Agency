@@ -182,7 +182,7 @@ float body(vec2 c){                                    // where the liquid has j
 }
 void main(){
   vec2 c=uCut.xy+uv*uCut.zw; const float e=.012; float q=body(c); vec2 g=vec2(body(c+vec2(e,0.))-body(c-vec2(e,0.)),body(c+vec2(0.,e))-body(c-vec2(0.,e)))/(2.*e);
-  float z=sqrt(max(q,0.)/1.1), cov=clamp(q/max(length(g),.05)*uCap+.5,0.,1.); vec3 n=normalize(vec3(-g,2.2*z+1e-4)); vec2 at=vec2(c.x-uMid,c.y-FIELD.y*.5);
+  float z=sqrt(max(q,0.)/1.1), cov=clamp(q/clamp(length(g),.05,.35)*uCap+.5,0.,1.); vec3 n=normalize(vec3(-g,2.2*z+1e-4)); vec2 at=vec2(c.x-uMid,c.y-FIELD.y*.5);
   vec2 v=T(uV,((gl_FragCoord.xy/uRes-.5)*uSee)/uSpan+.5).xy;
   vec3 rd=normalize(vec3(at/14.,-1.)), r=reflect(rd,n); r.y+=uTilt.y+.10*sin(at.x*1.3+uT*.5); r.x+=uTilt.x+.10*sin(at.x*.8-uT*.4+at.y); r.xy+=clamp(v*.8,-.35,.35); r=normalize(r);
   float bend=min(length(fwidth(r))*.6,.4); if(cov<=0.){ o=vec4(0.); return; }
